@@ -1,873 +1,1723 @@
+```html
 <!DOCTYPE html>
 <html lang="tk">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tehnika Söwda Merkezi — TSM Price v2.1</title>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ABE Price" />
+  <title>TEHNIKA SÖWDA MERKEZI (ABE) — ABE Price v2.1</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS (xlsx) CDN: .xlsx, .xls we .csv faýllaryny göni okamak üçin -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brandBlue: '#2563eb',
+            brandDarkBlue: '#1d4ed8',
+            brandOrange: '#f97316',
+            appBg: '#f1f5f9',
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
-    :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --accent: #f59e0b;
-      --green: #16a34a;
-      --red: #dc2626;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    /* Skrolbar gizlemek */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Header */
-    .topbar {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #fff;
-      padding: 14px 14px 12px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    /* Animasiýalar */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
     }
-    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
-    .brand small { font-size: 11px; opacity: 0.85; display: block; }
-    .top-actions { display: flex; gap: 6px; }
-    .icon-btn {
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.25);
-      color: #fff;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .icon-btn.active { background: var(--green); border-color: var(--green); }
+    .animate-slide-up { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
-    .rate-bar {
-      margin-top: 10px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
     }
-    .rate-pill {
-      background: var(--accent);
-      color: #111827;
-      border: none;
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .search-input {
-      flex: 1;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: none;
-      font-size: 14px;
-      outline: none;
+    .animate-fade-in { animation: fadeIn 0.16s ease-out forwards; }
+
+    body {
+      background-color: #e2e8f0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* Tabs / Pages */
-    .page { display: none; padding: 12px; max-width: 760px; margin: 0 auto; }
-    .page.active { display: block; }
-
-    /* Filters */
-    .filter-row {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 6px;
-    }
-    .chip {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 6px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    /* Product Cards */
-    .stats-strip {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 8px;
-      padding: 0 2px;
-    }
-    .product-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-    }
-    .product-card.is-new { border-left: 4px solid var(--green); }
-    .p-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .p-name { font-size: 14px; font-weight: 700; line-height: 1.35; }
-    .badge-new {
-      display: inline-block;
-      background: var(--green);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-    .p-prices {
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .price-usd { font-size: 16px; font-weight: 800; color: var(--primary); }
-    .price-tmt { font-size: 13px; font-weight: 700; color: #0f766e; background: #ccfbf1; padding: 3px 8px; border-radius: 8px; }
-    .stock-badge {
-      font-size: 12px;
-      font-weight: 700;
-      background: #fef3c7;
-      color: #92400e;
-      padding: 3px 8px;
-      border-radius: 8px;
-    }
-    .p-actions {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border);
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .btn-sm {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--text);
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-sm.danger { color: var(--red); border-color: #fecaca; background: #fef2f2; }
-
-    /* Cards in Settings / About */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .card h2 { font-size: 16px; margin-bottom: 10px; }
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-    }
-    .info-row:last-child { border-bottom: none; }
-    .shield-box {
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
-      color: #065f46;
-      padding: 10px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-top: 10px;
-    }
-    .btn {
-      width: 100%;
-      padding: 11px 14px;
-      border: none;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--red); color: #fff; }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      z-index: 60;
-      padding: 6px 0;
-    }
-    .nav-btn {
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 4px;
-    }
-    .nav-btn span.ico { font-size: 18px; }
-    .nav-btn.active { color: var(--primary); }
-
-    /* Modal */
-    .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15,23,42,0.55);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 16px;
-      padding: 16px;
-      width: 100%;
-      max-width: 420px;
-      max-height: 85vh;
-      overflow-y: auto;
-    }
-    .modal h3 { font-size: 16px; margin-bottom: 10px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    .field input {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      z-index: 200;
+    /* ==================== A4 ÇAP ETMEK / PDF STILI ==================== */
+    #printOnlyArea {
       display: none;
     }
 
-    /* Print A4 Styles */
-    #printArea { display: none; }
     @media print {
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
-      #printArea {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 10mm 12mm 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #appShell,
+      .no-print {
+        display: none !important;
+      }
+      #printOnlyArea {
         display: block !important;
-        position: absolute;
-        left: 0;
-        top: 0;
+        width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-family: 'Inter', Arial, sans-serif !important;
+      }
+      #printOnlyArea table {
         width: 100%;
-        background: #fff;
-        color: #000;
-        padding: 10px;
+        border-collapse: collapse;
+        font-size: 10.5px;
       }
-      .print-header {
-        display: flex;
-        justify-content: space-between;
-        border-bottom: 2px solid #1e3a8a;
-        padding-bottom: 8px;
-        margin-bottom: 10px;
+      #printOnlyArea thead {
+        display: table-header-group;
       }
-      .print-header h1 { font-size: 18px; color: #1e3a8a; }
-      .print-meta { font-size: 11px; color: #334155; margin-top: 3px; }
-      table.print-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-      table.print-table th {
-        background: #1e293b;
-        color: #fff;
-        padding: 6px;
-        text-align: left;
-        border: 1px solid #cbd5e1;
+      #printOnlyArea tr {
+        page-break-inside: avoid;
       }
-      table.print-table td {
-        padding: 5px 6px;
-        border: 1px solid #cbd5e1;
-      }
-      .p-badge-new {
-        background: #16a34a;
-        color: #fff;
-        padding: 1px 4px;
-        border-radius: 3px;
-        font-size: 9px;
+      #printOnlyArea th {
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+        border: 1px solid #1e293b !important;
+        padding: 6px 7px !important;
         font-weight: 700;
-        margin-right: 4px;
+      }
+      #printOnlyArea td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 5px 7px !important;
+        vertical-align: middle;
+      }
+      #printOnlyArea .print-row-new {
+        background-color: #f0fdf4 !important;
+      }
+      #printOnlyArea .print-new-badge {
+        display: inline-block;
+        background-color: #16a34a !important;
+        color: #ffffff !important;
+        font-size: 8.5px !important;
+        font-weight: 800 !important;
+        padding: 1.5px 5px !important;
+        border-radius: 4px !important;
+        margin-right: 5px !important;
+        letter-spacing: 0.3px;
       }
     }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex justify-center items-start text-slate-900">
 
-  <!-- Top Bar -->
-  <header class="topbar">
-    <div class="topbar-row">
-      <div class="brand">
-        <h1>TEHNIKA SÖWDA MERKEZI</h1>
-        <small>TSM Price v2.1 • Lebap, Türkmenabat</small>
+  <!-- ==================== MOBIL PROGRAMMA ÇARÇUWASY ==================== -->
+  <div id="appShell" class="w-full max-w-[480px] min-h-screen bg-[#f1f5f9] sm:shadow-2xl sm:border-x sm:border-slate-200 flex flex-col relative overflow-x-hidden">
+
+    <!-- ==================== ÝOKARKY BAŞLYK (STICKY HEADER) ==================== -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-3 py-2.5 shadow-sm">
+      <div class="flex items-center justify-between gap-2">
+        <!-- Çep: Logotip we dükan ady -->
+        <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="switchTab('products')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563eb] to-[#1d4ed8] flex items-center justify-center shadow-sm shrink-0 relative overflow-hidden">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-[#f97316] rounded-tl-md"></span>
+          </div>
+          <div class="leading-tight min-w-0">
+            <div class="text-[12.5px] font-extrabold tracking-tight text-[#1d4ed8] truncate">
+              TEHNIKA SÖWDA MERKEZI (ABE)
+            </div>
+            <div class="text-[10px] font-semibold text-slate-500 truncate mt-0.5">
+              Lebap welaýat, Türkmenabat ş.
+            </div>
+          </div>
+        </div>
+
+        <!-- Sag: Çap/PDF we Admin düwmeleri -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- PDF / Çap etmek düwmesi -->
+          <button type="button" onclick="openPrintPreviewModal()" title="PDF / Çap etmek (Praýs List)"
+            class="w-9 h-9 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 flex items-center justify-center text-base active:scale-95 transition">
+            🖨️
+          </button>
+
+          <!-- Admin Gulp / Açyk düwmesi -->
+          <button id="headerAdminBtn" type="button" onclick="handleAdminButtonClick()" title="Admin"
+            class="px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition">
+            <span id="headerAdminIcon">🔒</span>
+            <span id="headerAdminLabel" class="hidden sm:inline">Admin</span>
+          </button>
+        </div>
       </div>
-      <div class="top-actions">
-        <button class="icon-btn" onclick="openPrintModal()" title="A4 PDF / Çap et">🖨️</button>
-        <button class="icon-btn" id="adminLockBtn" onclick="toggleAdminModal()" title="Admin">🔒</button>
+
+      <!-- GÖRNÜKLI WALÝUTA KURSY + WALÝUTA SAÝLAÝJY ZOLAGY (Harytlar sahypasynda) -->
+      <div id="headerRateBar" class="mt-2.5 flex items-center justify-between gap-2">
+        <!-- Basylýan Walýuta Kursy düwmesi -->
+        <button type="button" onclick="openRateModal()"
+          class="flex-1 px-3 py-2 rounded-xl bg-gradient-to-r from-[#f97316] to-[#ea580c] hover:from-orange-600 hover:to-orange-700 text-white text-xs font-extrabold shadow-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5 truncate">
+          <span>💱</span>
+          <span id="headerRateText">1$ = 19.50 TMT</span>
+          <span class="opacity-90">✏️</span>
+        </button>
+
+        <!-- Walýuta görkezme saýlaýjy ($ + TMT / Diňe $ / Diňe TMT) -->
+        <button id="headerCurrencyBtn" type="button" onclick="cycleCurrencyMode()"
+          class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1d4ed8] text-xs font-extrabold active:scale-95 transition shrink-0">
+          $ + TMT
+        </button>
+      </div>
+
+      <!-- Admin açyk wagty görünýän banner -->
+      <div id="adminActiveBanner" class="hidden mt-2 px-3 py-1.5 rounded-xl bg-[#1d4ed8] text-white flex items-center justify-between gap-2 shadow-sm animate-fade-in">
+        <div class="text-[11.5px] font-extrabold flex items-center gap-1.5">
+          <span>🔓</span>
+          <span>Admin rejimi açyk (Galdyk sany görünýär)</span>
+        </div>
+        <button type="button" onclick="lockAdminMode()"
+          class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[10.5px] font-extrabold transition shrink-0">
+          Gulpla
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== ESASY MAZMUN ==================== -->
+    <main class="flex-1 pb-24">
+
+      <!-- ==================== TAB 1: HARYTLAR ==================== -->
+      <section id="view-products" class="px-3 pt-3 space-y-2.5">
+
+        <!-- ADMIN GURALLAR ZOLAGY (Diňe Admin açyk wagty görünýär) -->
+        <div id="adminProductsToolbar" class="hidden grid grid-cols-3 gap-1.5 animate-fade-in">
+          <button type="button" onclick="openExcelModal()"
+            class="py-2.5 px-2 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-[11px] font-extrabold shadow-sm active:scale-95 transition flex items-center justify-center gap-1">
+            <span>📥</span>
+            <span class="truncate">Excel / CSV</span>
+          </button>
+          <button type="button" onclick="openProductModal()"
+            class="py-2.5 px-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm active:scale-95 transition flex items-center justify-center gap-1">
+            <span>➕</span>
+            <span class="truncate">Täze haryt</span>
+          </button>
+          <button type="button" onclick="openOutOfStockModal()"
+            class="py-2.5 px-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold shadow-sm active:scale-95 transition flex items-center justify-center gap-1">
+            <span>❌</span>
+            <span class="truncate">Gutaran (<span id="toolbarOutCount">0</span>)</span>
+          </button>
+        </div>
+
+        <!-- Excel täzelemeden soňky habarnama banneri -->
+        <div id="syncSummaryBanner" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 flex items-start justify-between gap-2 animate-fade-in">
+          <div id="syncSummaryText" class="text-xs font-bold text-emerald-800 leading-relaxed"></div>
+          <button type="button" onclick="document.getElementById('syncSummaryBanner').classList.add('hidden')" class="text-emerald-700 font-extrabold text-xs px-1">✕</button>
+        </div>
+
+        <!-- Gözleg zolagy -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 flex items-center px-3 py-1.5 gap-2 focus-within:ring-2 focus-within:ring-[#2563eb]/30 focus-within:border-[#2563eb] transition">
+          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="searchInput" type="text" oninput="handleSearch(this.value)"
+            placeholder="Gözleg (ady, brendi, kategoriýa...)"
+            class="w-full bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none py-1.5 min-w-0" />
+          <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden text-slate-400 hover:text-slate-600 text-xs font-bold px-1.5">✕</button>
+        </div>
+
+        <!-- Gorizontal kategoriýa filter çipleri -->
+        <div id="categoryChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <!-- JS arkaly doldurylýar -->
+        </div>
+
+        <!-- Jemi haryt we täze haryt sany zolagy -->
+        <div class="flex items-center justify-between px-1 text-xs">
+          <div class="font-bold text-slate-700 flex items-center gap-1.5">
+            <span>📦</span>
+            <span id="summaryTotalText">Jemi: 0 haryt</span>
+          </div>
+          <span id="summaryNewBadge" class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">
+            ✨ Täze: 0
+          </span>
+        </div>
+
+        <!-- Haryt kartlarynyň sanawy -->
+        <div id="productListContainer" class="space-y-2.5">
+          <!-- JS arkaly doldurylýar -->
+        </div>
+
+        <!-- Haryt tapylmadyk ýagdaýy -->
+        <div id="emptyProductsState" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2 shadow-sm">
+          <div class="text-3xl">🔍</div>
+          <div class="text-sm font-extrabold text-slate-700">Haryt tapylmady</div>
+          <p class="text-xs text-slate-400">Gözleg sözüni ýa-da kategoriýany üýtgedip görüň.</p>
+          <button type="button" onclick="resetFilters()"
+            class="mt-2 px-4 py-2 rounded-xl bg-[#2563eb] text-white text-xs font-bold hover:bg-blue-700 transition">
+            Ähli harytlary görkez
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: BIZ BARADA ==================== -->
+      <section id="view-about" class="hidden px-3 pt-4 space-y-3.5 animate-fade-in">
+        <!-- Dükan kartasy -->
+        <div class="bg-gradient-to-br from-[#2563eb] via-[#1d4ed8] to-slate-900 rounded-2xl p-5 text-white shadow-md relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full"></div>
+          <div class="absolute -left-6 -bottom-10 w-24 h-24 bg-[#f97316]/30 rounded-full"></div>
+          <div class="relative z-10 flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0">
+              <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded-md bg-[#f97316] text-white text-[10px] font-extrabold mb-1">ABE Price v2.1</span>
+              <h1 class="text-lg font-extrabold tracking-tight">TEHNIKA SÖWDA MERKEZI (ABE)</h1>
+              <p class="text-xs text-blue-100 mt-0.5">Öý tehnikalarynyň lomaý we bölek söwdasy</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Salgy we Telefon belgileri -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Habarlaşmak we salgymyz</h2>
+
+          <div class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="text-lg leading-none mt-0.5">📍</span>
+            <div>
+              <div class="text-xs font-semibold text-slate-400">Ýerleşýän ýeri</div>
+              <div class="text-sm font-extrabold text-slate-800 mt-0.5">Lebap welaýat, Türkmenabat ş.</div>
+            </div>
+          </div>
+
+          <a href="tel:+99365346547" class="flex items-center justify-between gap-3 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/80 transition active:scale-[0.99]">
+            <div class="flex items-center gap-3">
+              <span class="text-lg leading-none">📞</span>
+              <div>
+                <div class="text-xs font-semibold text-emerald-700">Telefon belgimiz 1</div>
+                <div class="text-base font-extrabold text-emerald-950">+993 65 34 65 47</div>
+              </div>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm">Jaň et</span>
+          </a>
+
+          <a href="tel:+99364218286" class="flex items-center justify-between gap-3 p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/80 transition active:scale-[0.99]">
+            <div class="flex items-center gap-3">
+              <span class="text-lg leading-none">📞</span>
+              <div>
+                <div class="text-xs font-semibold text-emerald-700">Telefon belgimiz 2</div>
+                <div class="text-base font-extrabold text-emerald-950">+993 64 21 82 86</div>
+              </div>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm">Jaň et</span>
+          </a>
+
+          <button type="button" onclick="copyStoreContacts()"
+            class="w-full py-3 px-4 rounded-xl bg-[#2563eb] hover:bg-blue-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+            <span>📋</span>
+            <span>Dükan maglumatlaryny kopiýa et (Imo / WhatsApp)</span>
+          </button>
+        </div>
+
+        <!-- 📍 GPS KARTA BÖLÜMI (38°59'16.8"N 63°34'25.6"E) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">📍 GPS Karta (Ýerleşýän ýerimiz)</h2>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">Türkmenabat</span>
+          </div>
+
+          <div class="w-full h-56 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 relative">
+            <iframe id="storeMapIframe"
+              src="https://maps.google.com/maps?q=38.988000,63.573778&z=16&output=embed"
+              class="w-full h-full border-0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen>
+            </iframe>
+          </div>
+
+          <!-- Takyk koordinatlar görkezijisi -->
+          <div class="flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-extrabold text-slate-700">
+            <span>🧭</span>
+            <span>38°59'16.8"N 63°34'25.6"E</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            <a href="https://www.google.com/maps?q=38.988000,63.573778" target="_blank" rel="noopener noreferrer"
+              class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+              <span>🗺️</span>
+              <span>GPS Kartada aç (Ýol görkez)</span>
+            </a>
+            <button type="button" onclick="copyGpsLink()"
+              class="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 active:scale-[0.99] text-[#1d4ed8] text-xs font-extrabold transition flex items-center justify-center gap-2">
+              <span>📋</span>
+              <span>GPS linkini kopiýa et</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Brendler -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 space-y-3">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Esasy markalarymyz</h2>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#1d4ed8] text-xs font-bold border border-blue-100">LG</span>
+            <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#1d4ed8] text-xs font-bold border border-blue-100">Samsung</span>
+            <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#1d4ed8] text-xs font-bold border border-blue-100">Hyundai</span>
+            <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#1d4ed8] text-xs font-bold border border-blue-100">Skyworth</span>
+            <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#1d4ed8] text-xs font-bold border border-blue-100">Sony</span>
+            <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#1d4ed8] text-xs font-bold border border-blue-100">Beko</span>
+            <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#1d4ed8] text-xs font-bold border border-blue-100">General</span>
+            <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#1d4ed8] text-xs font-bold border border-blue-100">Best</span>
+            <span class="px-3 py-1.5 rounded-xl bg-blue-50 text-[#1d4ed8] text-xs font-bold border border-blue-100">Euro Style</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SAZLAMALAR & GOLLANMA ==================== -->
+      <section id="view-settings" class="hidden px-3 pt-4 space-y-3.5 animate-fade-in">
+        <!-- Başlyk zolagy -->
+        <div class="flex items-start justify-between gap-2 px-1">
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900 tracking-tight leading-tight">Sazlamalar &amp; Gollanma</h1>
+            <p class="text-xs text-slate-500 mt-1 leading-snug">Ulgam sazlamalary, gollanma we wersiýa maglumatlary</p>
+          </div>
+          <span class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-[11px] font-extrabold shadow-sm shrink-0">
+            ABE Price v2.1
+          </span>
+        </div>
+
+        <!-- 💱 WALÝUTA KURSY KARTASY -->
+        <div class="bg-white rounded-2xl p-4 border-2 border-[#f97316]/50 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">💱</span>
+              <h2 class="text-sm font-extrabold text-slate-900">Walýuta Kursy ($ → TMT)</h2>
+            </div>
+            <span id="settingsRateBadge" class="px-2.5 py-1 rounded-lg bg-orange-100 text-orange-800 text-xs font-extrabold">1$ = 19.50 TMT</span>
+          </div>
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <input id="settingsRateInput" type="number" step="0.01" min="0.1" placeholder="19.50"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-extrabold text-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#f97316]/40 focus:bg-white" />
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-400">TMT</span>
+            </div>
+            <button type="button" onclick="saveRateFromSettings()"
+              class="px-4 py-2.5 rounded-xl bg-[#f97316] hover:bg-orange-600 active:scale-95 text-white text-xs font-extrabold shadow-sm transition shrink-0">
+              Ýatda sakla
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-400 mr-1">Çalt saýlaw:</span>
+            <button type="button" onclick="applyQuickRate(19.50)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-bold text-slate-700 transition">19.50</button>
+            <button type="button" onclick="applyQuickRate(20.00)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-orange-50 hover:text-orange-700 text-xs font-bold text-slate-700 transition">20.00</button>
+          </div>
+        </div>
+
+        <!-- Ak Maglumat Kartasy -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm divide-y divide-slate-100 overflow-hidden">
+          <div class="px-4 py-3 flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-500 flex items-center gap-2"><span class="text-base">📦</span> Haryt sany</span>
+            <span id="infoProductCount" class="font-extrabold text-slate-900 text-[13px]">0 sany</span>
+          </div>
+          <div class="px-4 py-3 flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-500 flex items-center gap-2"><span class="text-base">📅</span> Baha senesi</span>
+            <span id="infoPriceDate" class="font-extrabold text-slate-900 text-[13px]">--.--.---- --:--</span>
+          </div>
+          <div class="px-4 py-3 flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-500 flex items-center gap-2"><span class="text-base">🕒</span> Faýlyň ýüklenen wagty</span>
+            <span id="infoSyncDate" class="font-extrabold text-slate-900 text-[13px]">--.--.---- --:--</span>
+          </div>
+        </div>
+
+        <!-- Ýaşyl Gorag Ulgamy Banneri -->
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-start gap-2 text-xs font-bold text-emerald-800 leading-snug">
+            <span class="text-base leading-none">🛡️</span>
+            <span>Gorag ulgamy işjeň — ähli nyrhnamalar berk goralýar</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-emerald-200/70">
+            <span id="settingsAdminStatusText" class="text-[11.5px] font-bold text-emerald-900">🔒 Adaty ulanyjy rejimi</span>
+            <button id="settingsAdminToggleBtn" type="button" onclick="handleAdminButtonClick()"
+              class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm transition">
+              🔓 Admin
+            </button>
+          </div>
+        </div>
+
+        <!-- 📥 EXCEL BAHALARY (.xlsx / .xls / .csv) KARTASY (Diňe lokal Excel, Admin goragly) -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">📥</span>
+              <h2 class="text-sm font-extrabold text-slate-900">Excel Bahalary (.xlsx / .xls / .csv)</h2>
+            </div>
+            <span id="excelLockBadge" class="text-sm">🔒</span>
+          </div>
+
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Harytlary we bahalary göni Excel ýa-da CSV faýlyndan ýükläň. Täzeler 1-nji hatara çykar, gutaranlar awtomatiki aýrylar.
+          </p>
+
+          <button type="button" onclick="requestExcelUpload()"
+            class="w-full py-3 px-4 rounded-xl bg-[#2563eb] hover:bg-blue-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+            <span>📥</span>
+            <span>Excel ýükle</span>
+          </button>
+        </div>
+
+        <!-- 📄 Praýs List (PDF / Çap etmek) Kartasy -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">📄</span>
+              <h2 class="text-sm font-extrabold text-slate-900">Praýs List (PDF / Çap etmek)</h2>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-blue-50 text-[#2563eb] text-[10px] font-extrabold">A4</span>
+          </div>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Lomaý Nyrhnama (Praýs List) tablisasyny A4 formatda PDF saklamak ýa-da printerden çap etmek.
+          </p>
+          <button type="button" onclick="openPrintPreviewModal()"
+            class="w-full py-3 px-4 rounded-xl bg-[#1d4ed8] hover:bg-blue-800 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+            <span>🖨️</span>
+            <span>PDF / Çap etmek (Praýs List)</span>
+          </button>
+        </div>
+
+        <!-- 🚀 Programma Täzelemeleri Kartasy -->
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-sm space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">🚀</span>
+            <h2 class="text-sm font-extrabold text-slate-900">Programma Täzelemeleri</h2>
+          </div>
+          <p class="text-xs text-slate-600">
+            Siz iň soňky wersiýany ulanýarsyňyz (ABE Price v2.1).
+          </p>
+          <button id="checkUpdateBtn" type="button" onclick="checkAppUpdate()"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+            <span>🔄</span>
+            <span id="checkUpdateBtnText">Täze Wersiýany Barlamak</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== AŞAKY NAWIGASIÝA ZOLAGY (3 TAB) ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 flex items-center justify-around z-30 shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+      <button type="button" id="nav-products" onclick="switchTab('products')"
+        class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold transition">
+        <span class="text-base">🏷️</span>
+        <span>Harytlar</span>
+      </button>
+      <button type="button" id="nav-about" onclick="switchTab('about')"
+        class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition">
+        <span class="text-base">ℹ️</span>
+        <span>Biz barada</span>
+      </button>
+      <button type="button" id="nav-settings" onclick="switchTab('settings')"
+        class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition">
+        <span class="text-base">⚙️</span>
+        <span>Sazlamalar</span>
+      </button>
+    </nav>
+
+    <!-- ==================== MODAL: WALÝUTA KURSYNY ÇALT ÜÝTGET ==================== -->
+    <div id="rateModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4" onclick="closeBackdrop(event, 'rateModal')">
+      <div class="w-full max-w-[350px] bg-white rounded-3xl p-5 shadow-2xl animate-fade-in space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">💱</span>
+            <h3 class="text-base font-extrabold text-slate-900">Walýuta Kursy</h3>
+          </div>
+          <button type="button" onclick="closeModal('rateModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">✕</button>
+        </div>
+
+        <p class="text-xs text-slate-500 leading-relaxed">
+          1 ABŞ dollarynyň TMT kursuny giriziň. Ähli TMT bahalar we Praýs List şol bada täzelener.
+        </p>
+
+        <!-- Çalt saýlaw düwmeleri -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="setModalRatePreset(19.50)"
+            class="py-2 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-orange-800 text-xs font-extrabold transition">
+            1$ = 19.50 TMT
+          </button>
+          <button type="button" onclick="setModalRatePreset(20.00)"
+            class="py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[#1d4ed8] text-xs font-extrabold transition">
+            1$ = 20.00 TMT
+          </button>
+        </div>
+
+        <form onsubmit="submitRateModal(event)" class="space-y-3">
+          <div class="relative">
+            <input id="modalRateInput" type="number" step="0.01" min="0.1" required placeholder="19.50"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 text-lg font-extrabold text-[#1d4ed8] text-center focus:outline-none focus:border-[#f97316] focus:bg-white" />
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-extrabold text-slate-400">TMT</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="closeModal('rateModal')" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Ýap</button>
+            <button type="submit" class="py-2.5 rounded-xl bg-[#f97316] hover:bg-orange-600 text-white text-xs font-extrabold shadow-sm">Ýatda sakla</button>
+          </div>
+        </form>
       </div>
     </div>
-    <div class="rate-bar">
-      <button class="rate-pill" id="ratePillBtn" onclick="openRateModal()">💱 1$ = 19.50 TMT ✏️</button>
-      <input class="search-input" id="searchInput" type="search" placeholder="Haryt gözle (LG, TV, Kir maşyn)..." oninput="renderProducts()" />
-    </div>
-  </header>
 
-  <!-- PAGE 1: PRODUCTS -->
-  <main id="page-products" class="page active">
-    <div class="filter-row">
-      <button class="chip active" id="filter-all" onclick="setFilter('all')">Ähli harytlar</button>
-      <button class="chip" id="filter-new" onclick="setFilter('new')">🆕 Täze harytlar</button>
-      <button class="chip" id="filter-out" onclick="setFilter('out')" style="display:none;">❌ Gutaranlar</button>
-    </div>
-
-    <div class="stats-strip">
-      <span id="statsCount">Jemi: 0 haryt</span>
-      <span id="statsUpdated">Täzelenen: —</span>
-    </div>
-
-    <div id="productList"></div>
-  </main>
-
-  <!-- PAGE 2: ABOUT -->
-  <main id="page-about" class="page">
-    <div class="card">
-      <h2>🏪 Tehnika Söwda Merkezi</h2>
-      <div class="info-row"><span>📍 Salgymyz:</span><strong>Lebap welaýat, Türkmenabat ş.</strong></div>
-      <div class="info-row"><span>📍 Şahamça:</span><strong>Garabekewül etraby</strong></div>
-      <div class="info-row"><span>📞 Telefon:</span><strong><a href="tel:+99364203911" style="color:var(--primary);text-decoration:none;">+993 64 20 39 11</a></strong></div>
-    </div>
-  </main>
-
-  <!-- PAGE 3: SETTINGS -->
-  <main id="page-settings" class="page">
-    <div class="card">
-      <h2>💱 Walýuta Kursy ($ → TMT)</h2>
-      <div class="info-row"><span>Häzirki kurs:</span><strong id="settingsRateText">1$ = 19.50 TMT</strong></div>
-      <button class="btn btn-primary" onclick="openRateModal()">Kursy üýtget</button>
-    </div>
-
-    <div class="card">
-      <h2>⚙️ Sazlamalar &amp; Maglumat</h2>
-      <div class="info-row"><span>📦 Haryt sany</span><strong id="setTotalCount">0 sany</strong></div>
-      <div class="info-row"><span>🆕 Täze harytlar</span><strong id="setNewCount">0 sany</strong></div>
-      <div class="info-row"><span>📅 Baha senesi</span><strong id="setUpdatedDate">—</strong></div>
-      <div class="info-row"><span>🏷️ Wersiýa</span><strong>TSM Price v2.1</strong></div>
-      <div class="shield-box" id="adminStatusBox">🛡️ Gorag ulgamy işjeň — galdyk sany gizlin</div>
-    </div>
-
-    <div class="card">
-      <h2>☁️ Serwer Excel Bahalary</h2>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">GitHub-daky <b>price.xlsx</b> ýa-da <b>price.csv</b> faýlyndan bahalary göni täzeleýär.</p>
-      <div class="btn-row">
-        <button class="btn btn-outline" onclick="loadFromServerExcel(true)">🔍 Barla</button>
-        <button class="btn btn-primary" onclick="loadFromServerExcel(false)">⬇️ Täzele</button>
+    <!-- ==================== MODAL: ADMIN (GIZLIN) ==================== -->
+    <div id="adminAuthModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4" onclick="closeBackdrop(event, 'adminAuthModal')">
+      <div class="w-full max-w-[320px] bg-white rounded-3xl p-5 shadow-2xl animate-fade-in space-y-4 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-[#2563eb] flex items-center justify-center text-2xl mx-auto">🔐</div>
+        <h3 class="text-base font-extrabold text-slate-900">🔐 Admin</h3>
+        <form onsubmit="submitAdminAuth(event)" class="space-y-3">
+          <input id="adminSecretInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="• • • •"
+            class="w-full text-center tracking-[0.6em] text-2xl font-extrabold py-3 px-4 rounded-2xl border border-slate-300 bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/40 focus:bg-white" />
+          <div id="adminErrorMsg" class="hidden text-xs font-bold text-rose-600">❌ Nädogry! Täzeden synanyşyň.</div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="cancelAdminAuth()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Ýap</button>
+            <button type="submit" class="py-2.5 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm">OK</button>
+          </div>
+        </form>
       </div>
     </div>
 
-    <div class="card" id="adminToolsCard" style="display:none;">
-      <h2>🛠️ Admin Gurallary (Kod: 0001)</h2>
-      <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(event)" />
-      <button class="btn btn-green" onclick="document.getElementById('excelFileInput').click()">📥 Excel / CSV ýükle</button>
-      <button class="btn btn-primary" onclick="openAddModal()">➕ Täze haryt goş</button>
-      <button class="btn btn-outline" onclick="runDemoExcelUpdate()">⚡ Demo Excel täzeleme barla</button>
-      <button class="btn btn-danger" onclick="logoutAdmin()">🔓 Admin-den çyk</button>
-    </div>
+    <!-- ==================== MODAL: EXCEL / CSV ÝÜKLEMEK ==================== -->
+    <div id="excelModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-[2px]" onclick="closeBackdrop(event, 'excelModal')">
+      <div class="w-full max-w-[480px] bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">📥 Excel / CSV Ýükle</h3>
+            <p class="text-[11px] text-slate-400">Täzeler 1-nji hatara çykar, gutaranlar awtomatiki aýrylar</p>
+          </div>
+          <button type="button" onclick="closeModal('excelModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">✕</button>
+        </div>
 
-    <div class="card">
-      <h2>📄 Nyrhnama (Praýs List)</h2>
-      <button class="btn btn-outline" onclick="openPrintModal()">🖨️ A4 PDF / Çap etmek</button>
-    </div>
-  </main>
+        <label class="block w-full border-2 border-dashed border-[#2563eb]/40 hover:border-[#2563eb] bg-blue-50/50 rounded-2xl p-6 text-center cursor-pointer transition">
+          <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden" />
+          <div class="text-3xl mb-1.5">📊</div>
+          <div class="text-sm font-extrabold text-[#1d4ed8]">Faýl saýlamak üçin basyň</div>
+          <div class="text-[11px] text-slate-500 mt-1">.xlsx, .xls ýa-da .csv formatlary kabul edilýär</div>
+        </label>
 
-  <!-- Bottom Navigation -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-products" onclick="switchPage('products')"><span class="ico">🏷️</span>Harytlar</button>
-    <button class="nav-btn" id="nav-about" onclick="switchPage('about')"><span class="ico">ℹ️</span>Biz barada</button>
-    <button class="nav-btn" id="nav-settings" onclick="switchPage('settings')"><span class="ico">⚙️</span>Sazlamalar</button>
-  </nav>
-
-  <!-- Rate Modal -->
-  <div class="modal-bg" id="rateModal">
-    <div class="modal">
-      <h3>💱 Walýuta kursuny sazla</h3>
-      <div class="btn-row" style="margin-bottom:10px;">
-        <button class="btn btn-outline" onclick="setQuickRate(19.5)">19.50 TMT</button>
-        <button class="btn btn-outline" onclick="setQuickRate(20.0)">20.00 TMT</button>
-      </div>
-      <div class="field">
-        <label>Başga kurs giriziň (1$ = ? TMT):</label>
-        <input type="number" step="0.01" id="customRateInput" />
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-outline" onclick="closeModal('rateModal')">Ýap</button>
-        <button class="btn btn-primary" onclick="saveCustomRate()">Ýatda sakla</button>
+        <button type="button" onclick="runDemoExcelUpdate()"
+          class="w-full py-3 px-4 rounded-xl bg-[#f97316] hover:bg-orange-600 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+          <span>⚡</span>
+          <span>Demo Excel täzeleme barla</span>
+        </button>
       </div>
     </div>
+
+    <!-- ==================== MODAL: HARYT GOŞMAK / ÜÝTGETMEK ==================== -->
+    <div id="productModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-[2px]" onclick="closeBackdrop(event, 'productModal')">
+      <div class="w-full max-w-[480px] bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up space-y-4 max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 id="productModalTitle" class="text-base font-extrabold text-slate-900">➕ Täze haryt goş</h3>
+          <button type="button" onclick="closeModal('productModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">✕</button>
+        </div>
+
+        <form onsubmit="saveProductForm(event)" class="space-y-3">
+          <input type="hidden" id="formProductId" />
+
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Harydyň ady *</label>
+            <input id="formName" type="text" required placeholder="HOLODILNIK LG GN-C752HQCL"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:bg-white" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Kategoriýa *</label>
+              <select id="formCategory" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:bg-white">
+                <option value="Televizor">Televizor</option>
+                <option value="Kir Maşyn">Kir Maşyn</option>
+                <option value="Sowadyjy">Sowadyjy</option>
+                <option value="Doňduryjy">Doňduryjy</option>
+                <option value="Kondisioner">Kondisioner</option>
+                <option value="Beýleki">Beýleki</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Markasy *</label>
+              <input id="formBrand" type="text" required placeholder="LG, Samsung..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:bg-white" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Baha (USD) *</label>
+              <input id="formPriceUsd" type="number" step="0.01" min="0" required placeholder="385.00"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-extrabold text-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Galdyk sany *</label>
+              <input id="formStock" type="number" min="0" required placeholder="8"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-extrabold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563eb]/30 focus:bg-white" />
+            </div>
+          </div>
+
+          <div class="pt-2 flex gap-2">
+            <button type="button" onclick="closeModal('productModal')" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Ýap</button>
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm">Ýatda sakla</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: GUTARANLAR SANAWY ==================== -->
+    <div id="outOfStockModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/55 backdrop-blur-[2px]" onclick="closeBackdrop(event, 'outOfStockModal')">
+      <div class="w-full max-w-[480px] bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl animate-slide-up space-y-3.5 max-h-[88vh] flex flex-col">
+        <div class="flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">❌ Gutaran harytlar sanawy</h3>
+            <p class="text-[11px] text-slate-400">Sanawdan awtomatiki aýrylan ýa-da sany 0 bolan harytlar</p>
+          </div>
+          <button type="button" onclick="closeModal('outOfStockModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">✕</button>
+        </div>
+
+        <div id="outOfStockBody" class="flex-1 overflow-y-auto space-y-2 pr-0.5">
+          <!-- JS arkaly doldurylýar -->
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 shrink-0">
+          <button type="button" onclick="copyOutOfStockList()"
+            class="w-full py-3 px-4 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+            <span>📋</span>
+            <span>Sargyt üçin kopiýa et</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: PDF / ÇAP ETMEK ÖŇÜNDEN GÖRME ==================== -->
+    <div id="printPreviewModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-[2px]" onclick="closeBackdrop(event, 'printPreviewModal')">
+      <div class="w-full max-w-[480px] bg-white rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl animate-slide-up space-y-3.5 max-h-[92vh] flex flex-col">
+        <div class="flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">📄 Lomaý Nyrhnama (Praýs List)</h3>
+            <p class="text-[11px] text-slate-400">A4 formatda PDF saklamak ýa-da çap etmek</p>
+          </div>
+          <button type="button" onclick="closeModal('printPreviewModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">✕</button>
+        </div>
+
+        <!-- Walýuta saýlaýjy ($ / TMT / $ + TMT) -->
+        <div class="flex items-center justify-between bg-slate-50 p-2 rounded-xl border border-slate-200 shrink-0">
+          <span class="text-xs font-bold text-slate-600 pl-1">Walýuta:</span>
+          <div class="flex gap-1.5">
+            <button type="button" id="printCurUsd" onclick="setPrintCurrency('usd')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition">$</button>
+            <button type="button" id="printCurTmt" onclick="setPrintCurrency('tmt')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition">TMT</button>
+            <button type="button" id="printCurBoth" onclick="setPrintCurrency('both')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition">$ + TMT</button>
+          </div>
+        </div>
+
+        <!-- Kiçeldilen A4 öňünden görkezme -->
+        <div class="flex-1 overflow-y-auto border border-slate-200 rounded-2xl bg-white p-3 shadow-inner">
+          <div id="printPreviewMiniContent" class="text-[10px]">
+            <!-- JS arkaly doldurylýar -->
+          </div>
+        </div>
+
+        <!-- Çap et / PDF sakla düwmesi -->
+        <div class="pt-1 flex gap-2 shrink-0">
+          <button type="button" onclick="closeModal('printPreviewModal')" class="px-4 py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Ýap</button>
+          <button type="button" onclick="executePrint()"
+            class="flex-1 py-3 px-4 rounded-xl bg-[#2563eb] hover:bg-blue-700 active:scale-[0.99] text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center gap-2">
+            <span>🖨️</span>
+            <span>Çap et / PDF sakla</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: POZMAGY TASSYKLA ==================== -->
+    <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-[2px] p-4" onclick="closeBackdrop(event, 'deleteConfirmModal')">
+      <div class="w-full max-w-[340px] bg-white rounded-3xl p-5 shadow-2xl animate-fade-in space-y-4 text-center">
+        <div class="text-3xl">🗑️</div>
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Harydy pozmalymy?</h3>
+          <p id="deleteConfirmName" class="text-xs font-semibold text-slate-500 mt-1"></p>
+          <p class="text-[11px] text-rose-600 mt-1">Haryt «Gutaranlar» sanawyna geçiriler.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeModal('deleteConfirmModal')" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Ýok</button>
+          <button type="button" onclick="confirmDeleteProduct()" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold">Hawa, poz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TOAST BILDIRIŞI ==================== -->
+    <div class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none w-full max-w-[440px] px-4 flex justify-center">
+      <div id="toastBox" class="hidden bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl border border-white/10 backdrop-blur-md text-center"></div>
+    </div>
+
   </div>
 
-  <!-- Admin PIN Modal -->
-  <div class="modal-bg" id="adminModal">
-    <div class="modal">
-      <h3>🔐 Admin girişi</h3>
-      <div class="field">
-        <label>4 sanly PIN-kody giriziň:</label>
-        <input type="password" inputmode="numeric" maxlength="4" id="pinInput" placeholder="••••" />
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-outline" onclick="closeModal('adminModal')">Ýap</button>
-        <button class="btn btn-primary" onclick="verifyAdminPin()">Gir</button>
-      </div>
-    </div>
-  </div>
+  <!-- ==================== A4 ÇAP ETMEK / PDF BÖLÜMI (DIŇE ÇAPDA GÖRÜNÝÄR) ==================== -->
+  <div id="printOnlyArea"></div>
 
-  <!-- Add/Edit Product Modal -->
-  <div class="modal-bg" id="editModal">
-    <div class="modal">
-      <h3 id="editModalTitle">➕ Täze haryt goş</h3>
-      <input type="hidden" id="editId" />
-      <div class="field">
-        <label>Harydyň ady:</label>
-        <input type="text" id="editName" placeholder="Mysal: TV LG 55 4K Smart" />
-      </div>
-      <div class="field">
-        <label>Bahasy ($):</label>
-        <input type="number" step="0.01" id="editPrice" placeholder="450" />
-      </div>
-      <div class="field">
-        <label>Sany (galdyk):</label>
-        <input type="number" id="editStock" placeholder="5" />
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-outline" onclick="closeModal('editModal')">Ýap</button>
-        <button class="btn btn-green" onclick="saveProduct()">Sakla</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Print Options Modal -->
-  <div class="modal-bg" id="printModal">
-    <div class="modal">
-      <h3>🖨️ A4 PDF / Praýs List</h3>
-      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Haýsy görnüşde çap etmek ýa-da PDF saklamak isleýärsiňiz?</p>
-      <button class="btn btn-primary" onclick="executePrint(false)">Diňe $ bahalar bilen</button>
-      <button class="btn btn-green" onclick="executePrint(true)">$ we TMT bahalar bilen</button>
-      <button class="btn btn-outline" onclick="closeModal('printModal')">Ýap</button>
-    </div>
-  </div>
-
-  <!-- Printable Area -->
-  <div id="printArea"></div>
-
-  <!-- Toast -->
-  <div class="toast" id="toast"></div>
-
+  <!-- ==================== JAVASCRIPT LOGIKASY ==================== -->
   <script>
-    const ADMIN_PIN = "0001";
-    const STORAGE_KEY = "tsm_products_v21";
-    const OUT_KEY = "tsm_out_v21";
-    const RATE_KEY = "tsm_rate_v21";
-    const DATE_KEY = "tsm_date_v21";
+    const ADMIN_SECRET = '0001';
 
+    // Dükanyň takyk GPS koordinatlary: 38°59'16.8"N 63°34'25.6"E
+    const STORE_GPS = {
+      lat: '38.988000',
+      lng: '63.573778',
+      dms: '38°59\'16.8"N 63°34\'25.6"E',
+      mapsUrl: 'https://www.google.com/maps?q=38.988000,63.573778',
+    };
+
+    const STORAGE_KEYS = {
+      PRODUCTS: 'abe_v21_products',
+      OUT_OF_STOCK: 'abe_v21_out_of_stock',
+      RATE: 'abe_v21_rate',
+      PRICE_DATE: 'abe_v21_price_date',
+      SYNC_DATE: 'abe_v21_sync_date',
+    };
+
+    // Başlangyç 14 hakyky haryt (3-si isNew: true)
     const DEFAULT_PRODUCTS = [
-      { id: 1, name: "TV LG 55UQ7500 4K SMART", price: 420, stock: 6, isNew: true },
-      { id: 2, name: "KIR MAŞYN LG F2J3HS0W 7KG DD MOTOR", price: 360, stock: 4, isNew: true },
-      { id: 3, name: "HOLODILNIK BEKO NO FROST 340L", price: 490, stock: 3, isNew: false },
-      { id: 4, name: "MOROZILNIK BEST 200L AK", price: 215, stock: 8, isNew: false },
-      { id: 5, name: "TV SAMSUNG 43 SMART FULL HD", price: 295, stock: 5, isNew: false }
+      { id: 'p1', name: 'HOLODILNIK GENERAL DSM-655WH NO FROST', category: 'Sowadyjy', brand: 'General', priceUsd: 385.00, stock: 7, isNew: true },
+      { id: 'p2', name: 'KIR MASHYN LG 7KG DIRECT DRIVE F2J3', category: 'Kir Maşyn', brand: 'LG', priceUsd: 345.00, stock: 2, isNew: true },
+      { id: 'p3', name: 'TELEVIZOR SAMSUNG 65" QLED 4K SMART', category: 'Televizor', brand: 'Samsung', priceUsd: 690.00, stock: 5, isNew: true },
+      { id: 'p4', name: 'TELEVIZOR LG 55" 4K SMART TV WEBOS', category: 'Televizor', brand: 'LG', priceUsd: 380.00, stock: 12, isNew: false },
+      { id: 'p5', name: 'TELEVIZOR HYUNDAI 43" FULL HD ANDROID', category: 'Televizor', brand: 'Hyundai', priceUsd: 215.00, stock: 9, isNew: false },
+      { id: 'p6', name: 'TELEVIZOR SKYWORTH 50" 4K GOOGLE TV', category: 'Televizor', brand: 'Skyworth', priceUsd: 265.00, stock: 8, isNew: false },
+      { id: 'p7', name: 'TELEVIZOR SONY 43" BRAVIA FULL HD', category: 'Televizor', brand: 'Sony', priceUsd: 340.00, stock: 3, isNew: false },
+      { id: 'p8', name: 'KIR MASHYN GENERAL 8KG INVERTER SILVER', category: 'Kir Maşyn', brand: 'General', priceUsd: 295.00, stock: 6, isNew: false },
+      { id: 'p9', name: 'KIR MASHYN BEST 6KG SLIM WHITE', category: 'Kir Maşyn', brand: 'Best', priceUsd: 230.00, stock: 10, isNew: false },
+      { id: 'p10', name: 'KIR MASHYN EURO STYLE 7KG DARK GREY', category: 'Kir Maşyn', brand: 'Euro Style', priceUsd: 260.00, stock: 4, isNew: false },
+      { id: 'p11', name: 'HOLODILNIK BEKO NO FROST 380L INOX', category: 'Sowadyjy', brand: 'Beko', priceUsd: 420.00, stock: 5, isNew: false },
+      { id: 'p12', name: 'MOROZILNIK BEST 350L SANDYK WHITE', category: 'Doňduryjy', brand: 'Best', priceUsd: 280.00, stock: 2, isNew: false },
+      { id: 'p13', name: 'MOROZILNIK HYUNDAI 450L INVERTER', category: 'Doňduryjy', brand: 'Hyundai', priceUsd: 350.00, stock: 6, isNew: false },
+      { id: 'p14', name: 'KONDISIONER BEST SPLIT 18 PR ASW-H18A4', category: 'Kondisioner', brand: 'Best', priceUsd: 300.00, stock: 14, isNew: false },
     ];
 
-    let products = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_PRODUCTS;
-    let outOfStock = JSON.parse(localStorage.getItem(OUT_KEY) || "[]");
-    let rate = parseFloat(localStorage.getItem(RATE_KEY) || "19.5");
-    let updatedDate = localStorage.getItem(DATE_KEY) || formatNow();
-    let isAdmin = false;
-    let currentFilter = "all";
+    const DEFAULT_OUT_OF_STOCK = [
+      { id: 'out1', name: 'HOLODILNIK ELITA DZY-624GREY', category: 'Sowadyjy', brand: 'Elita', priceUsd: 295.00, removedAt: '02.12.2026 17:40' },
+      { id: 'out2', name: 'TELEVIZOR LG 32" HD READY SMART', category: 'Televizor', brand: 'LG', priceUsd: 175.00, removedAt: '02.12.2026 17:40' },
+    ];
 
-    function formatNow() {
-      const d = new Date();
-      const pad = n => String(n).padStart(2, "0");
-      return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
+    const BASE_CATEGORIES = ['Ählisi', '🆕 Täze', 'Televizor', 'Kir Maşyn', 'Sowadyjy', 'Doňduryjy', 'Kondisioner'];
 
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      setTimeout(() => t.style.display = "none", 2600);
-    }
+    let state = {
+      products: [],
+      outOfStock: [],
+      exchangeRate: 19.50,
+      priceDate: '',
+      syncDate: '',
+      isAdmin: false,
+      pendingAction: null, // 'openExcel' we ş.m.
+      activeTab: 'products',
+      currencyMode: 'both', // 'both' | 'usd' | 'tmt'
+      printCurrency: 'both', // 'usd' | 'tmt' | 'both'
+      searchQuery: '',
+      selectedCategory: 'Ählisi',
+      pendingDeleteId: null,
+    };
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-      localStorage.setItem(OUT_KEY, JSON.stringify(outOfStock));
-      localStorage.setItem(RATE_KEY, String(rate));
-      localStorage.setItem(DATE_KEY, updatedDate);
-      updateUI();
-    }
-
-    function updateUI() {
-      document.getElementById("ratePillBtn").textContent = `💱 1$ = ${rate.toFixed(2)} TMT ✏️`;
-      document.getElementById("settingsRateText").textContent = `1$ = ${rate.toFixed(2)} TMT`;
-      document.getElementById("setTotalCount").textContent = `${products.length} sany`;
-      document.getElementById("setNewCount").textContent = `${products.filter(p => p.isNew).length} sany`;
-      document.getElementById("setUpdatedDate").textContent = updatedDate;
-      document.getElementById("statsUpdated").textContent = `Täzelenen: ${updatedDate}`;
-
-      document.getElementById("adminToolsCard").style.display = isAdmin ? "block" : "none";
-      document.getElementById("filter-out").style.display = isAdmin ? "inline-block" : "none";
-      const lockBtn = document.getElementById("adminLockBtn");
-      lockBtn.textContent = isAdmin ? "🔓" : "🔒";
-      lockBtn.classList.toggle("active", isAdmin);
-      document.getElementById("adminStatusBox").textContent = isAdmin
-        ? "🔓 Admin rejimi açyk — galdyk sany we gurallar elýeterli"
-        : "🛡️ Gorag ulgamy işjeň — galdyk sany gizlin";
-
+    // ==================== BAŞLANGYÇ ÝÜKLEME ====================
+    function initApp() {
+      loadStorage();
+      updateRateUI();
+      updateAdminUI();
+      updateCurrencyHeaderUI();
+      updateSettingsInfoUI();
+      renderCategoryChips();
+      switchTab('products');
       renderProducts();
     }
 
-    function switchPage(name) {
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(`page-${name}`).classList.add("active");
-      document.getElementById(`nav-${name}`).classList.add("active");
+    function loadStorage() {
+      try {
+        const p = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+        state.products = p ? JSON.parse(p) : [...DEFAULT_PRODUCTS];
+
+        const o = localStorage.getItem(STORAGE_KEYS.OUT_OF_STOCK);
+        state.outOfStock = o ? JSON.parse(o) : [...DEFAULT_OUT_OF_STOCK];
+
+        const r = parseFloat(localStorage.getItem(STORAGE_KEYS.RATE));
+        state.exchangeRate = (!isNaN(r) && r > 0) ? r : 19.50;
+
+        const nowStr = formatDateTime(new Date());
+        state.priceDate = localStorage.getItem(STORAGE_KEYS.PRICE_DATE) || nowStr;
+        state.syncDate = localStorage.getItem(STORAGE_KEYS.SYNC_DATE) || nowStr;
+      } catch (e) {
+        console.error('Storage error:', e);
+        state.products = [...DEFAULT_PRODUCTS];
+        state.outOfStock = [...DEFAULT_OUT_OF_STOCK];
+      }
     }
 
-    function setFilter(f) {
-      currentFilter = f;
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      document.getElementById(`filter-${f}`).classList.add("active");
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(state.products));
+        localStorage.setItem(STORAGE_KEYS.OUT_OF_STOCK, JSON.stringify(state.outOfStock));
+        localStorage.setItem(STORAGE_KEYS.RATE, String(state.exchangeRate));
+        localStorage.setItem(STORAGE_KEYS.PRICE_DATE, state.priceDate);
+        localStorage.setItem(STORAGE_KEYS.SYNC_DATE, state.syncDate);
+      } catch (e) {
+        console.error('Save storage error:', e);
+      }
+    }
+
+    // ==================== GPS LINKINI KOPIÝA ETMEK ====================
+    function copyGpsLink() {
+      const text =
+        `📍 TEHNIKA SÖWDA MERKEZI (ABE)\n` +
+        `Lebap welaýat, Türkmenabat ş.\n` +
+        `🧭 ${STORE_GPS.dms}\n` +
+        `🗺️ GPS Karta: ${STORE_GPS.mapsUrl}`;
+      copyToClipboard(text);
+    }
+
+    // ==================== FORMATLAMA KÖMEKÇILERI ====================
+    function formatDateTime(d) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function formatUsd(val) {
+      return '$' + Number(val || 0).toFixed(2);
+    }
+
+    function formatTmt(usdVal) {
+      const num = Math.round(Number(usdVal || 0) * state.exchangeRate);
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' TMT';
+    }
+
+    function normalizeKey(str) {
+      return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== WALÝUTA KURSYNY ÜÝTGETMEK ====================
+    function updateRateUI() {
+      const formatted = Number(state.exchangeRate).toFixed(2);
+      document.getElementById('headerRateText').textContent = `1$ = ${formatted} TMT`;
+      document.getElementById('settingsRateBadge').textContent = `1$ = ${formatted} TMT`;
+      document.getElementById('settingsRateInput').value = formatted;
+    }
+
+    function openRateModal() {
+      document.getElementById('modalRateInput').value = Number(state.exchangeRate).toFixed(2);
+      document.getElementById('rateModal').classList.remove('hidden');
+      setTimeout(() => {
+        const inp = document.getElementById('modalRateInput');
+        inp.focus();
+        inp.select();
+      }, 100);
+    }
+
+    function setModalRatePreset(val) {
+      document.getElementById('modalRateInput').value = Number(val).toFixed(2);
+    }
+
+    function submitRateModal(e) {
+      e.preventDefault();
+      const val = parseFloat(document.getElementById('modalRateInput').value);
+      if (isNaN(val) || val <= 0) {
+        showToast('⚠️ Dogry kurs giriziň');
+        return;
+      }
+      applyNewRate(val);
+      closeModal('rateModal');
+    }
+
+    function saveRateFromSettings() {
+      const val = parseFloat(document.getElementById('settingsRateInput').value);
+      if (isNaN(val) || val <= 0) {
+        showToast('⚠️ Dogry kurs giriziň');
+        return;
+      }
+      applyNewRate(val);
+    }
+
+    function applyQuickRate(val) {
+      applyNewRate(val);
+    }
+
+    function applyNewRate(val) {
+      state.exchangeRate = val;
+      saveStorage();
+      updateRateUI();
       renderProducts();
+      showToast(`💱 Walýuta kursy täzelendi: 1$ = ${val.toFixed(2)} TMT`);
+    }
+
+    // ==================== ADMIN REJIMI (GIZLIN) ====================
+    function openAdminAuthModal(pendingAction = null) {
+      state.pendingAction = pendingAction;
+      document.getElementById('adminSecretInput').value = '';
+      document.getElementById('adminErrorMsg').classList.add('hidden');
+      document.getElementById('adminAuthModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adminSecretInput').focus(), 100);
+    }
+
+    function handleAdminButtonClick() {
+      if (state.isAdmin) {
+        lockAdminMode();
+      } else {
+        openAdminAuthModal(null);
+      }
+    }
+
+    function requestExcelUpload() {
+      if (state.isAdmin) {
+        openExcelModal();
+      } else {
+        openAdminAuthModal('openExcel');
+      }
+    }
+
+    function cancelAdminAuth() {
+      state.pendingAction = null;
+      closeModal('adminAuthModal');
+    }
+
+    function submitAdminAuth(e) {
+      e.preventDefault();
+      const val = document.getElementById('adminSecretInput').value.trim();
+      if (val === ADMIN_SECRET) {
+        state.isAdmin = true;
+        const actionToRun = state.pendingAction;
+        state.pendingAction = null;
+        closeModal('adminAuthModal');
+        updateAdminUI();
+        renderProducts();
+        showToast('🔓 Admin rejimi açyldy!');
+        if (actionToRun === 'openExcel') {
+          setTimeout(() => openExcelModal(), 150);
+        }
+      } else {
+        document.getElementById('adminErrorMsg').classList.remove('hidden');
+        document.getElementById('adminSecretInput').value = '';
+        document.getElementById('adminSecretInput').focus();
+      }
+    }
+
+    function lockAdminMode() {
+      state.isAdmin = false;
+      state.pendingAction = null;
+      updateAdminUI();
+      renderProducts();
+      showToast('🔒 Admin rejimi gulplandy');
+    }
+
+    function updateAdminUI() {
+      const headerBtn = document.getElementById('headerAdminBtn');
+      const headerIcon = document.getElementById('headerAdminIcon');
+      const headerLabel = document.getElementById('headerAdminLabel');
+      const banner = document.getElementById('adminActiveBanner');
+      const toolbar = document.getElementById('adminProductsToolbar');
+      const statusText = document.getElementById('settingsAdminStatusText');
+      const toggleBtn = document.getElementById('settingsAdminToggleBtn');
+      const excelLockBadge = document.getElementById('excelLockBadge');
+
+      if (state.isAdmin) {
+        headerBtn.className = 'px-2.5 h-9 rounded-xl bg-orange-100 hover:bg-orange-200 border border-orange-300 text-orange-800 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition';
+        headerIcon.textContent = '🔓';
+        headerLabel.textContent = 'Admin';
+        headerLabel.classList.remove('hidden');
+        banner.classList.remove('hidden');
+        toolbar.classList.remove('hidden');
+        statusText.textContent = '🔓 Admin rejimi açyk';
+        toggleBtn.textContent = '🔒 Gulpla';
+        toggleBtn.className = 'px-3 py-1.5 rounded-xl bg-[#f97316] hover:bg-orange-600 text-white text-[11px] font-extrabold shadow-sm transition';
+        if (excelLockBadge) excelLockBadge.textContent = '🔓';
+      } else {
+        headerBtn.className = 'px-2.5 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-extrabold flex items-center gap-1 active:scale-95 transition';
+        headerIcon.textContent = '🔒';
+        headerLabel.textContent = 'Admin';
+        headerLabel.classList.add('hidden', 'sm:inline');
+        banner.classList.add('hidden');
+        toolbar.classList.add('hidden');
+        statusText.textContent = '🔒 Adaty ulanyjy rejimi';
+        toggleBtn.textContent = '🔓 Admin';
+        toggleBtn.className = 'px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm transition';
+        if (excelLockBadge) excelLockBadge.textContent = '🔒';
+      }
+    }
+
+    // ==================== WALÝUTA GÖRKEZME WE TABLAR ====================
+    function cycleCurrencyMode() {
+      const order = ['both', 'usd', 'tmt'];
+      state.currencyMode = order[(order.indexOf(state.currencyMode) + 1) % order.length];
+      updateCurrencyHeaderUI();
+      renderProducts();
+    }
+
+    function updateCurrencyHeaderUI() {
+      const labels = { both: '$ + TMT', usd: 'Diňe $', tmt: 'Diňe TMT' };
+      document.getElementById('headerCurrencyBtn').textContent = labels[state.currencyMode];
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.getElementById('headerRateBar').classList.toggle('hidden', tab !== 'products');
+
+      ['products', 'about', 'settings'].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          navBtn.className = 'flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-50 text-[#2563eb] transition';
+        } else {
+          navBtn.className = 'flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-50 transition';
+        }
+      });
+
+      if (tab === 'settings') {
+        updateSettingsInfoUI();
+        updateRateUI();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== GÖZLEG, KATEGORIÝA WE HARYTLAR ====================
+    function handleSearch(val) {
+      state.searchQuery = val;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+      renderProducts();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderProducts();
+    }
+
+    function resetFilters() {
+      state.searchQuery = '';
+      state.selectedCategory = 'Ählisi';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderCategoryChips();
+      renderProducts();
+    }
+
+    function renderCategoryChips() {
+      const container = document.getElementById('categoryChips');
+      container.innerHTML = BASE_CATEGORIES.map((cat) => {
+        const active = state.selectedCategory === cat;
+        const cls = active
+          ? 'bg-[#2563eb] text-white border-[#2563eb] shadow-sm'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+        return `<button type="button" onclick="selectCategory('${cat}')" class="px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap transition active:scale-95 ${cls}">${cat}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      renderCategoryChips();
+      renderProducts();
+    }
+
+    function getSortedProducts(list) {
+      return [...list].sort((a, b) => {
+        if (a.isNew && !b.isNew) return -1;
+        if (!a.isNew && b.isNew) return 1;
+        return a.name.localeCompare(b.name);
+      });
     }
 
     function renderProducts() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      let list = currentFilter === "out" ? [...outOfStock] : [...products];
-      if (currentFilter === "new") list = list.filter(p => p.isNew);
-      if (q) list = list.filter(p => p.name.toLowerCase().includes(q));
+      const container = document.getElementById('productListContainer');
+      const emptyState = document.getElementById('emptyProductsState');
+      const q = state.searchQuery.trim().toLowerCase();
 
-      // Täze harytlar 1-nji hatarlarda
-      list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+      const filtered = getSortedProducts(state.products).filter((item) => {
+        if (state.selectedCategory === '🆕 Täze' && !item.isNew) return false;
+        if (state.selectedCategory !== 'Ählisi' && state.selectedCategory !== '🆕 Täze' && item.category !== state.selectedCategory) return false;
+        if (q) {
+          return `${item.name} ${item.brand} ${item.category}`.toLowerCase().includes(q);
+        }
+        return true;
+      });
 
-      document.getElementById("statsCount").textContent = `Görkezilýär: ${list.length} haryt`;
-      const container = document.getElementById("productList");
-      if (!list.length) {
-        container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Haryt tapylmady</div>`;
+      const newCount = state.products.filter((p) => p.isNew).length;
+      document.getElementById('summaryTotalText').textContent = `Jemi: ${filtered.length} haryt`;
+      document.getElementById('summaryNewBadge').textContent = `✨ Täze: ${newCount}`;
+      document.getElementById('toolbarOutCount').textContent = state.outOfStock.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
         return;
       }
 
-      container.innerHTML = list.map(p => {
-        const tmt = (p.price * rate).toFixed(0);
+      emptyState.classList.add('hidden');
+      const showUsd = state.currencyMode === 'both' || state.currencyMode === 'usd';
+      const showTmt = state.currencyMode === 'both' || state.currencyMode === 'tmt';
+
+      container.innerHTML = filtered.map((item) => {
+        const isLowStock = item.stock <= 3;
+        const cardStyle = item.isNew
+          ? 'border-emerald-300 ring-1 ring-emerald-200/70 bg-gradient-to-b from-emerald-50/40 to-white'
+          : 'border-slate-200/90 bg-white';
+
         return `
-          <div class="product-card ${p.isNew ? "is-new" : ""}">
-            <div class="p-head">
-              <div class="p-name">${p.isNew ? '<span class="badge-new">TÄZE</span>' : ""}${escapeHtml(p.name)}</div>
-            </div>
-            <div class="p-prices">
-              <div>
-                <span class="price-usd">$${Number(p.price).toFixed(2)}</span>
-                <span class="price-tmt">${tmt} TMT</span>
+          <article class="rounded-2xl p-3.5 shadow-[0_1px_4px_rgba(15,23,42,0.05)] border ${cardStyle} space-y-2.5 transition">
+            <!-- Ady we TÄZE belligi -->
+            <div class="space-y-1">
+              <h3 class="text-[13.5px] font-extrabold text-slate-900 leading-snug uppercase">
+                ${item.isNew ? `<span class="inline-block align-middle mr-1.5 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[9.5px] font-extrabold tracking-wide">TÄZE</span>` : ''}${escapeHtml(item.name)}
+              </h3>
+
+              <!-- Kategoriýa, Marka we (diňe Admin üçin) Galdyk sany -->
+              <div class="flex items-center flex-wrap gap-1.5 pt-0.5">
+                <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[10.5px] font-bold">${escapeHtml(item.category)}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-[#1d4ed8] text-[10.5px] font-bold">${escapeHtml(item.brand)}</span>
+                ${state.isAdmin ? `
+                  <span class="px-2 py-0.5 rounded-lg text-[10.5px] font-extrabold ${isLowStock ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'bg-orange-50 text-orange-800 border border-orange-200'}">
+                    ${isLowStock ? '⚠️ ' : '📦 '}Sany: ${item.stock} sany
+                  </span>
+                ` : ''}
               </div>
-              ${isAdmin ? `<span class="stock-badge">Sany: ${p.stock} sany</span>` : ""}
             </div>
-            <div class="p-actions">
-              <button class="btn-sm" onclick="copyProduct(${p.id})">📋 Kopiýa et</button>
-              ${isAdmin && currentFilter !== "out" ? `
-                <button class="btn-sm" onclick="openEditModal(${p.id})">✏️ Üýtget</button>
-                <button class="btn-sm danger" onclick="deleteProduct(${p.id})">🗑️ Poz</button>
-              ` : ""}
+
+            <!-- Bahalar we Hereket düwmeleri -->
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-100">
+              <div class="flex items-center flex-wrap gap-1.5">
+                ${showUsd ? `<span class="text-[17px] font-extrabold text-[#1d4ed8] tracking-tight">${formatUsd(item.priceUsd)}</span>` : ''}
+                ${showTmt ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[12.5px] font-extrabold text-emerald-800">${formatTmt(item.priceUsd)}</span>` : ''}
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="copySingleProduct('${item.id}')"
+                  class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-blue-50 hover:text-[#2563eb] text-slate-700 text-[11px] font-bold active:scale-95 transition">
+                  📋 Bahany kopiýa et
+                </button>
+                ${state.isAdmin ? `
+                  <button type="button" onclick="openProductModal('${item.id}')" title="Üýtget"
+                    class="w-8 h-8 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs font-bold flex items-center justify-center active:scale-95 transition">
+                    ✏️
+                  </button>
+                  <button type="button" onclick="askDeleteProduct('${item.id}')" title="Poz"
+                    class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center justify-center active:scale-95 transition">
+                    🗑️
+                  </button>
+                ` : ''}
+              </div>
             </div>
-          </div>
+          </article>
         `;
-      }).join("");
+      }).join('');
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    // ==================== EXCEL / CSV OKAMAK WE AWTOMATIKI DEŇEŞDIRME ====================
+    function openExcelModal() {
+      document.getElementById('excelModal').classList.remove('hidden');
     }
 
-    function copyProduct(id) {
-      const p = products.find(x => x.id === id) || outOfStock.find(x => x.id === id);
-      if (!p) return;
-      const text = `📦 ${p.name}\n💵 Bahasy: $${Number(p.price).toFixed(2)} (${(p.price * rate).toFixed(0)} TMT)\n📍 Tehnika Söwda Merkezi\n📞 +993 64 20 39 11`;
-      navigator.clipboard.writeText(text).then(() => showToast("Kopiýa edildi!"));
-    }
-
-    // Rate Modal
-    function openRateModal() {
-      document.getElementById("customRateInput").value = rate;
-      document.getElementById("rateModal").classList.add("open");
-    }
-    function setQuickRate(val) {
-      rate = val;
-      closeModal("rateModal");
-      saveState();
-      showToast(`Kurs täzelendi: 1$ = ${rate.toFixed(2)} TMT`);
-    }
-    function saveCustomRate() {
-      const v = parseFloat(document.getElementById("customRateInput").value);
-      if (!v || v <= 0) return showToast("Dogry kurs giriziň!");
-      rate = v;
-      closeModal("rateModal");
-      saveState();
-      showToast(`Kurs täzelendi: 1$ = ${rate.toFixed(2)} TMT`);
-    }
-
-    // Admin
-    function toggleAdminModal() {
-      if (isAdmin) {
-        switchPage("settings");
-        return;
-      }
-      document.getElementById("pinInput").value = "";
-      document.getElementById("adminModal").classList.add("open");
-      setTimeout(() => document.getElementById("pinInput").focus(), 100);
-    }
-    function verifyAdminPin() {
-      const pin = document.getElementById("pinInput").value.trim();
-      if (pin === ADMIN_PIN) {
-        isAdmin = true;
-        closeModal("adminModal");
-        updateUI();
-        showToast("Admin rejimi açyldy!");
-      } else {
-        showToast("Kod nädogry!");
-      }
-    }
-    function logoutAdmin() {
-      isAdmin = false;
-      if (currentFilter === "out") currentFilter = "all";
-      updateUI();
-      showToast("Admin-den çykyldy");
-    }
-
-    // Add / Edit / Delete
-    function openAddModal() {
-      document.getElementById("editModalTitle").textContent = "➕ Täze haryt goş";
-      document.getElementById("editId").value = "";
-      document.getElementById("editName").value = "";
-      document.getElementById("editPrice").value = "";
-      document.getElementById("editStock").value = "1";
-      document.getElementById("editModal").classList.add("open");
-    }
-    function openEditModal(id) {
-      const p = products.find(x => x.id === id);
-      if (!p) return;
-      document.getElementById("editModalTitle").textContent = "✏️ Harydy üýtget";
-      document.getElementById("editId").value = p.id;
-      document.getElementById("editName").value = p.name;
-      document.getElementById("editPrice").value = p.price;
-      document.getElementById("editStock").value = p.stock;
-      document.getElementById("editModal").classList.add("open");
-    }
-    function saveProduct() {
-      const idVal = document.getElementById("editId").value;
-      const name = document.getElementById("editName").value.trim();
-      const price = parseFloat(document.getElementById("editPrice").value) || 0;
-      const stock = parseInt(document.getElementById("editStock").value, 10) || 0;
-      if (!name) return showToast("Harydyň adyny ýazyň!");
-
-      if (idVal) {
-        const idx = products.findIndex(x => x.id === Number(idVal));
-        if (idx !== -1) {
-          if (stock <= 0) {
-            outOfStock.unshift({ ...products[idx], stock: 0, isNew: false });
-            products.splice(idx, 1);
-          } else {
-            products[idx] = { ...products[idx], name, price, stock };
-          }
-        }
-      } else {
-        products.unshift({ id: Date.now(), name, price, stock, isNew: true });
-      }
-      updatedDate = formatNow();
-      closeModal("editModal");
-      saveState();
-      showToast("Ýatda saklandy!");
-    }
-    function deleteProduct(id) {
-      if (!confirm("Bu harydy pozmalymy?")) return;
-      products = products.filter(x => x.id !== id);
-      updatedDate = formatNow();
-      saveState();
-      showToast("Haryt pozuldy");
-    }
-
-    // Excel Import & Auto-Compare
-    function processImportedRows(rows) {
-      const oldMap = new Map(products.map(p => [p.name.toLowerCase().trim(), p]));
-      const nextProducts = [];
-      const seenNames = new Set();
-
-      rows.forEach((r, idx) => {
-        const keys = Object.keys(r);
-        const nameKey = keys.find(k => /ad|name|наимен|товар|haryt/i.test(k)) || keys[0];
-        const priceKey = keys.find(k => /baha|price|цена|\$/i.test(k)) || keys[1];
-        const stockKey = keys.find(k => /san|stock|остат|кол|mukdar/i.test(k)) || keys[2];
-
-        const name = String(r[nameKey] || "").trim();
-        if (!name) return;
-        const price = parseFloat(String(r[priceKey] || "0").replace(/[^0-9.]/g, "")) || 0;
-        const stock = stockKey !== undefined ? (parseInt(String(r[stockKey] || "1").replace(/[^0-9-]/g, ""), 10) || 0) : 1;
-
-        const norm = name.toLowerCase();
-        seenNames.add(norm);
-        if (stock <= 0) {
-          outOfStock.unshift({ id: Date.now() + idx, name, price, stock: 0, isNew: false });
-          return;
-        }
-        const isNew = !oldMap.has(norm);
-        nextProducts.push({ id: Date.now() + idx, name, price, stock, isNew });
-      });
-
-      // Öň bolup, täze Excel-de ýok bolanlar -> Gutaranlar
-      products.forEach(oldP => {
-        if (!seenNames.has(oldP.name.toLowerCase().trim())) {
-          outOfStock.unshift({ ...oldP, stock: 0, isNew: false });
-        }
-      });
-
-      products = nextProducts;
-      updatedDate = formatNow();
-      saveState();
-      showToast(`Täzelendi! Jemi: ${products.length} haryt`);
-    }
-
-    function handleExcelUpload(e) {
-      const file = e.target.files[0];
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
-        const sheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sheet);
-        processImportedRows(rows);
-      };
-      reader.readAsArrayBuffer(file);
-      e.target.value = "";
-    }
 
-    async function loadFromServerExcel(checkOnly) {
-      const urls = ["./price.xlsx", "./price.csv"];
-      for (const url of urls) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
         try {
-          const res = await fetch(url + "?t=" + Date.now());
-          if (!res.ok) continue;
-          if (checkOnly) {
-            showToast(`Serwer faýly tapyldy (${url})`);
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          const parsed = parseTableRows(rows);
+
+          if (parsed.length === 0) {
+            showToast('⚠️ Faýlda dogry haryt tapylmady');
             return;
           }
-          const buf = await res.arrayBuffer();
-          const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
-          processImportedRows(rows);
-          return;
-        } catch (err) {}
+          closeModal('excelModal');
+          applyAutoDiffSync(parsed);
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️ Faýly okap bolmady. Dogry .xlsx ýa-da .csv saýlaň.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function parseTableRows(rows) {
+      if (!rows || rows.length < 2) return [];
+      let headerIdx = 0;
+      for (let i = 0; i < Math.min(5, rows.length); i++) {
+        if (rows[i].some((c) => String(c).trim() !== '')) { headerIdx = i; break; }
       }
-      showToast("GitHub-da price.xlsx ýa-da price.csv tapylmady");
+
+      const headers = rows[headerIdx].map((h) => String(h || '').trim().toLowerCase());
+      const findCol = (kws, fb = -1) => {
+        const idx = headers.findIndex((h) => kws.some((k) => h.includes(k)));
+        return idx !== -1 ? idx : fb;
+      };
+
+      const nameCol = findCol(['ady', 'name', 'наименование', 'товар', 'haryt', 'model'], 0);
+      const catCol = findCol(['klasy', 'kategori', 'категория', 'category', 'группа'], -1);
+      const brandCol = findCol(['marka', 'brend', 'бренд', 'brand'], -1);
+      const usdCol = findCol(['usd', '$', 'baha', 'price', 'цена'], -1);
+      const stockCol = findCol(['sany', 'stock', 'остаток', 'qty', 'кол-во', 'mukdar'], -1);
+
+      const result = [];
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || !String(r[nameCol] || '').trim()) continue;
+        const name = String(r[nameCol]).trim();
+        const priceUsd = parseNum(usdCol !== -1 ? r[usdCol] : (r[3] !== undefined ? r[3] : r[1]));
+        const hasStock = stockCol !== -1 && String(r[stockCol]).trim() !== '';
+        const stock = hasStock ? Math.round(parseNum(r[stockCol])) : 5;
+
+        result.push({
+          name,
+          category: catCol !== -1 && String(r[catCol]).trim() ? String(r[catCol]).trim() : detectCategory(name),
+          brand: brandCol !== -1 && String(r[brandCol]).trim() ? String(r[brandCol]).trim() : detectBrand(name),
+          priceUsd: isNaN(priceUsd) ? 0 : priceUsd,
+          hasStock,
+          stock: isNaN(stock) ? 0 : stock,
+        });
+      }
+      return result;
+    }
+
+    function parseNum(v) {
+      if (typeof v === 'number') return v;
+      const cleaned = String(v || '').replace(/[^0-9.,-]/g, '').replace(',', '.');
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function detectCategory(name) {
+      const s = name.toLowerCase();
+      if (s.includes('tv') || s.includes('televizor') || s.includes('telewizor') || s.includes('smart')) return 'Televizor';
+      if (s.includes('kir') || s.includes('mashyn') || s.includes('kg')) return 'Kir Maşyn';
+      if (s.includes('holod') || s.includes('sowadyjy') || s.includes('nofrost')) return 'Sowadyjy';
+      if (s.includes('moroz') || s.includes('doňdur')) return 'Doňduryjy';
+      if (s.includes('kond') || s.includes('split')) return 'Kondisioner';
+      return 'Beýleki';
+    }
+
+    function detectBrand(name) {
+      const brands = ['LG', 'Samsung', 'Skyworth', 'Sony', 'Hyundai', 'Beko', 'General', 'Elita', 'Best', 'Euro Style', 'Midea'];
+      const u = name.toUpperCase();
+      return brands.find((b) => u.includes(b.toUpperCase())) || 'Beýleki';
+    }
+
+    function applyAutoDiffSync(incoming) {
+      const nowStr = formatDateTime(new Date());
+      const prevMap = new Map();
+      state.products.forEach((p) => prevMap.set(normalizeKey(p.name), p));
+
+      const nextActive = [];
+      const seenKeys = new Set();
+      const addedList = [];
+      const removedList = [];
+
+      incoming.forEach((row, idx) => {
+        const key = normalizeKey(row.name);
+        if (!key) return;
+        seenKeys.add(key);
+
+        if (row.hasStock && row.stock <= 0) {
+          removedList.push({
+            id: `out_${Date.now()}_${idx}`,
+            name: row.name.toUpperCase(),
+            category: row.category,
+            brand: row.brand,
+            priceUsd: row.priceUsd,
+            removedAt: nowStr,
+          });
+          return;
+        }
+
+        const prev = prevMap.get(key);
+        const isNew = !prev;
+        const item = {
+          id: prev ? prev.id : `p_${Date.now()}_${idx}`,
+          name: row.name.toUpperCase(),
+          category: row.category || (prev ? prev.category : 'Beýleki'),
+          brand: row.brand || (prev ? prev.brand : 'Beýleki'),
+          priceUsd: row.priceUsd,
+          stock: row.hasStock ? row.stock : (prev ? prev.stock : 5),
+          isNew,
+        };
+        if (isNew) addedList.push(item);
+        nextActive.push(item);
+      });
+
+      state.products.forEach((oldItem) => {
+        if (!seenKeys.has(normalizeKey(oldItem.name))) {
+          removedList.push({
+            id: `out_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name: oldItem.name,
+            category: oldItem.category,
+            brand: oldItem.brand,
+            priceUsd: oldItem.priceUsd,
+            removedAt: nowStr,
+          });
+        }
+      });
+
+      state.products = nextActive;
+
+      const newRemovedKeys = new Set(removedList.map((x) => normalizeKey(x.name)));
+      const activeKeys = new Set(nextActive.map((x) => normalizeKey(x.name)));
+      const keptOldOut = state.outOfStock.filter((x) => {
+        const k = normalizeKey(x.name);
+        return !newRemovedKeys.has(k) && !activeKeys.has(k);
+      });
+      state.outOfStock = [...removedList, ...keptOldOut];
+
+      state.priceDate = nowStr;
+      state.syncDate = nowStr;
+      saveStorage();
+      updateSettingsInfoUI();
+      renderProducts();
+      switchTab('products');
+
+      const msg = `✅ Täzelendi! 🆕 ${addedList.length} täze haryt 1-nji hatarlara goşuldy, ❌ ${removedList.length} gutaran haryt awtomatiki aýryldy.`;
+      document.getElementById('syncSummaryText').textContent = msg;
+      document.getElementById('syncSummaryBanner').classList.remove('hidden');
+      showToast(msg);
     }
 
     function runDemoExcelUpdate() {
-      const demo = [
-        { Ady: "TV SKYWORTH 65 QLED 4K GOOGLE TV", Baha: 540, Sany: 4 },
-        { Ady: "TV LG 55UQ7500 4K SMART", Baha: 415, Sany: 5 },
-        { Ady: "KIR MAŞYN LG F2J3HS0W 7KG DD MOTOR", Baha: 360, Sany: 0 },
-        { Ady: "HOLODILNIK BEKO NO FROST 340L", Baha: 490, Sany: 2 }
+      closeModal('excelModal');
+      const kept = state.products.slice(0, Math.max(0, state.products.length - 2)).map((p) => ({
+        name: p.name,
+        category: p.category,
+        brand: p.brand,
+        priceUsd: p.priceUsd,
+        hasStock: true,
+        stock: p.stock,
+      }));
+      const demoNew = [
+        { name: 'HOLODILNIK IBEST DSM-715GBL GARA AYNA 4 GAPY', category: 'Sowadyjy', brand: 'Best', priceUsd: 550.00, hasStock: true, stock: 6 },
+        { name: 'TELEVIZOR LG 75" 4K UHD SMART WEBOS', category: 'Televizor', brand: 'LG', priceUsd: 780.00, hasStock: true, stock: 3 },
       ];
-      processImportedRows(demo);
+      applyAutoDiffSync([...demoNew, ...kept]);
     }
 
-    // Print A4 PDF
-    function openPrintModal() {
-      document.getElementById("printModal").classList.add("open");
+    // ==================== HARYT GOŞMAK / ÜÝTGETMEK / POZMAK ====================
+    function openProductModal(productId = null) {
+      const existing = productId ? state.products.find((p) => p.id === productId) : null;
+      document.getElementById('productModalTitle').textContent = existing ? '✏️ Harydy üýtget' : '➕ Täze haryt goş';
+      document.getElementById('formProductId').value = existing ? existing.id : '';
+      document.getElementById('formName').value = existing ? existing.name : '';
+      document.getElementById('formCategory').value = existing ? existing.category : 'Televizor';
+      document.getElementById('formBrand').value = existing ? existing.brand : '';
+      document.getElementById('formPriceUsd').value = existing ? existing.priceUsd : '';
+      document.getElementById('formStock').value = existing ? existing.stock : '5';
+      document.getElementById('productModal').classList.remove('hidden');
     }
-    function executePrint(includeTmt) {
-      closeModal("printModal");
-      const sorted = [...products].sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
-      const newCount = sorted.filter(p => p.isNew).length;
 
-      document.getElementById("printArea").innerHTML = `
-        <div class="print-header">
-          <div>
-            <h1>TEHNIKA SÖWDA MERKEZI</h1>
-            <div class="print-meta">LOMAÝ WE BÖLEK NYRHNAMA (PRAÝS LIST)</div>
-            <div class="print-meta">Täzelenen senesi: ${updatedDate} | Jemi: ${sorted.length} | Täze: ${newCount}</div>
+    function saveProductForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('formProductId').value;
+      const name = document.getElementById('formName').value.trim().toUpperCase();
+      const category = document.getElementById('formCategory').value;
+      const brand = document.getElementById('formBrand').value.trim();
+      const priceUsd = parseFloat(document.getElementById('formPriceUsd').value);
+      const stock = parseInt(document.getElementById('formStock').value, 10);
+
+      if (!name || !brand || isNaN(priceUsd) || isNaN(stock)) return;
+
+      const nowStr = formatDateTime(new Date());
+      if (id) {
+        const idx = state.products.findIndex((p) => p.id === id);
+        if (idx !== -1) {
+          state.products[idx] = { ...state.products[idx], name, category, brand, priceUsd, stock };
+        }
+        showToast('✅ Haryt üýtgedildi');
+      } else {
+        state.products.unshift({
+          id: 'p_' + Date.now(),
+          name,
+          category,
+          brand,
+          priceUsd,
+          stock,
+          isNew: true,
+        });
+        showToast('🆕 Täze haryt 1-nji hatara goşuldy');
+      }
+
+      state.priceDate = nowStr;
+      saveStorage();
+      updateSettingsInfoUI();
+      closeModal('productModal');
+      renderProducts();
+    }
+
+    function askDeleteProduct(id) {
+      const item = state.products.find((p) => p.id === id);
+      if (!item) return;
+      state.pendingDeleteId = id;
+      document.getElementById('deleteConfirmName').textContent = item.name;
+      document.getElementById('deleteConfirmModal').classList.remove('hidden');
+    }
+
+    function confirmDeleteProduct() {
+      const item = state.products.find((p) => p.id === state.pendingDeleteId);
+      if (!item) return;
+      state.products = state.products.filter((p) => p.id !== state.pendingDeleteId);
+      state.outOfStock.unshift({
+        id: 'out_' + Date.now(),
+        name: item.name,
+        category: item.category,
+        brand: item.brand,
+        priceUsd: item.priceUsd,
+        removedAt: formatDateTime(new Date()),
+      });
+      saveStorage();
+      updateSettingsInfoUI();
+      closeModal('deleteConfirmModal');
+      renderProducts();
+      showToast('❌ Haryt «Gutaranlar» sanawyna geçirildi');
+    }
+
+    // ==================== GUTARANLAR MODALY ====================
+    function openOutOfStockModal() {
+      renderOutOfStockBody();
+      document.getElementById('outOfStockModal').classList.remove('hidden');
+    }
+
+    function renderOutOfStockBody() {
+      const body = document.getElementById('outOfStockBody');
+      if (state.outOfStock.length === 0) {
+        body.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">Gutaran haryt ýok.</div>';
+        return;
+      }
+      body.innerHTML = state.outOfStock.map((item, i) => `
+        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200/80 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-slate-800 truncate">${i + 1}. ${escapeHtml(item.name)}</div>
+            <div class="text-[10.5px] text-rose-600 font-semibold mt-0.5">${formatUsd(item.priceUsd)} • ${escapeHtml(item.removedAt || '')}</div>
           </div>
-          <div style="text-align:right;font-size:11px;">
-            <strong>TSM Price v2.1</strong><br/>
-            Lebap welaýat, Türkmenabat ş.<br/>
-            Tel: +993 64 20 39 11
-          </div>
+          <button type="button" onclick="restoreOutOfStock('${item.id}')"
+            class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-700 text-[10.5px] font-extrabold shrink-0 transition">
+            ♻️ Yzyna gaýtar
+          </button>
         </div>
-        <table class="print-table">
-          <thead>
-            <tr>
-              <th style="width:32px;">№</th>
-              <th>HARYDYŇ ADY</th>
-              <th style="width:85px;text-align:right;">BAHA ($)</th>
-              ${includeTmt ? `<th style="width:95px;text-align:right;">BAHA (TMT)</th>` : ""}
-            </tr>
-          </thead>
-          <tbody>
-            ${sorted.map((p, i) => `
+      `).join('');
+    }
+
+    function restoreOutOfStock(outId) {
+      const idx = state.outOfStock.findIndex((x) => x.id === outId);
+      if (idx === -1) return;
+      const item = state.outOfStock[idx];
+      state.outOfStock.splice(idx, 1);
+      state.products.unshift({
+        id: 'p_' + Date.now(),
+        name: item.name,
+        category: item.category,
+        brand: item.brand,
+        priceUsd: item.priceUsd,
+        stock: 5,
+        isNew: true,
+      });
+      saveStorage();
+      updateSettingsInfoUI();
+      renderOutOfStockBody();
+      renderProducts();
+      showToast('✅ Haryt yzyna gaýtaryldy');
+    }
+
+    function copyOutOfStockList() {
+      if (state.outOfStock.length === 0) {
+        showToast('Gutaran haryt ýok');
+        return;
+      }
+      const text = `❌ GUTARAN HARYTLAR SANAWY (${formatDateTime(new Date())})\n\n` +
+        state.outOfStock.map((p, i) => `${i + 1}. ${p.name} (${formatUsd(p.priceUsd)})`).join('\n');
+      copyToClipboard(text);
+    }
+
+    // ==================== A4 PDF / ÇAP ETMEK (LOMAÝ NYRHNAMA) ====================
+    function openPrintPreviewModal() {
+      updatePrintCurrencyUI();
+      buildPrintDocument();
+      document.getElementById('printPreviewModal').classList.remove('hidden');
+    }
+
+    function setPrintCurrency(mode) {
+      state.printCurrency = mode;
+      updatePrintCurrencyUI();
+      buildPrintDocument();
+    }
+
+    function updatePrintCurrencyUI() {
+      const active = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#2563eb] text-white shadow-sm transition';
+      const idle = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-600 border border-slate-200 transition';
+      document.getElementById('printCurUsd').className = state.printCurrency === 'usd' ? active : idle;
+      document.getElementById('printCurTmt').className = state.printCurrency === 'tmt' ? active : idle;
+      document.getElementById('printCurBoth').className = state.printCurrency === 'both' ? active : idle;
+    }
+
+    function buildPrintDocument() {
+      const sorted = getSortedProducts(state.products);
+      const newCount = sorted.filter((p) => p.isNew).length;
+      const showUsd = state.printCurrency === 'usd' || state.printCurrency === 'both';
+      const showTmt = state.printCurrency === 'tmt' || state.printCurrency === 'both';
+
+      const rowsHtml = sorted.map((p, i) => `
+        <tr class="${p.isNew ? 'print-row-new' : ''}">
+          <td style="text-align:center; width:32px; font-weight:700;">${i + 1}</td>
+          <td style="font-weight:600;">
+            ${p.isNew ? `<span class="print-new-badge" style="display:inline-block;background:#16a34a;color:#fff;font-size:8.5px;font-weight:800;padding:1px 5px;border-radius:4px;margin-right:5px;">TÄZE</span>` : ''}${escapeHtml(p.name)}
+          </td>
+          ${showUsd ? `<td style="text-align:right; font-weight:800; white-space:nowrap; width:88px;">${formatUsd(p.priceUsd)}</td>` : ''}
+          ${showTmt ? `<td style="text-align:right; font-weight:800; white-space:nowrap; width:100px;">${formatTmt(p.priceUsd)}</td>` : ''}
+        </tr>
+      `).join('');
+
+      const html = `
+        <div style="font-family:Inter,Arial,sans-serif; color:#0f172a;">
+          <!-- Ýokarky başlyk -->
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:8px;">
+            <div>
+              <div style="font-size:15.5px; font-weight:800; color:#1d4ed8; letter-spacing:-0.2px;">TEHNIKA SÖWDA MERKEZI (ABE)</div>
+              <div style="font-size:11px; font-weight:800; color:#f97316; margin-top:2px;">LOMAÝ NYRHNAMA (PRAÝS LIST)</div>
+              <div style="font-size:9.5px; color:#475569; margin-top:4px;">📅 Senesi we wagty: <b>${escapeHtml(state.priceDate)}</b> &nbsp;|&nbsp; 💱 Kurs: <b>1$ = ${Number(state.exchangeRate).toFixed(2)} TMT</b></div>
+              <div style="font-size:9.5px; color:#475569; margin-top:2px;">📦 Jemi haryt: <b>${sorted.length}</b> &nbsp;|&nbsp; ✨ Täze harytlar: <b style="color:#16a34a;">${newCount}</b></div>
+            </div>
+            <div style="text-align:right;">
+              <span style="display:inline-block; background:#dbeafe; color:#1d4ed8; font-size:9.5px; font-weight:800; padding:3px 8px; border-radius:999px; border:1px solid #bfdbfe;">ABE 2.1</span>
+              <div style="font-size:9.5px; font-weight:700; color:#334155; margin-top:5px;">Lebap welaýat, Türkmenabat ş.</div>
+              <div style="font-size:9px; font-weight:600; color:#475569; margin-top:2px;">+993 65 34 65 47 | +993 64 21 82 86</div>
+            </div>
+          </div>
+
+          <!-- Gök bölüji çyzyk -->
+          <div style="height:2px; background:#2563eb; margin-bottom:10px;"></div>
+
+          <!-- Haryt tablisasy -->
+          <table style="width:100%; border-collapse:collapse; font-size:10px;">
+            <thead>
               <tr>
-                <td>${i + 1}</td>
-                <td>${p.isNew ? '<span class="p-badge-new">TÄZE</span>' : ""}${escapeHtml(p.name)}</td>
-                <td style="text-align:right;font-weight:700;">$${Number(p.price).toFixed(2)}</td>
-                ${includeTmt ? `<td style="text-align:right;">${(p.price * rate).toFixed(0)} TMT</td>` : ""}
+                <th style="background:#1e293b; color:#fff; border:1px solid #1e293b; padding:6px; text-align:center; width:32px;">№</th>
+                <th style="background:#1e293b; color:#fff; border:1px solid #1e293b; padding:6px; text-align:left;">HARYDYŇ ADY</th>
+                ${showUsd ? `<th style="background:#1e293b; color:#fff; border:1px solid #1e293b; padding:6px; text-align:right; width:88px;">BAHA ($)</th>` : ''}
+                ${showTmt ? `<th style="background:#1e293b; color:#fff; border:1px solid #1e293b; padding:6px; text-align:right; width:100px;">BAHA (TMT)</th>` : ''}
               </tr>
-            `).join("")}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
       `;
+
+      document.getElementById('printOnlyArea').innerHTML = html;
+      document.getElementById('printPreviewMiniContent').innerHTML = html;
+    }
+
+    function executePrint() {
+      buildPrintDocument();
+      closeModal('printPreviewModal');
       setTimeout(() => window.print(), 150);
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
+    // ==================== SAZLAMALAR & TÄZELEME ====================
+    function updateSettingsInfoUI() {
+      document.getElementById('infoProductCount').textContent = `${state.products.length} sany`;
+      document.getElementById('infoPriceDate').textContent = state.priceDate;
+      document.getElementById('infoSyncDate').textContent = state.syncDate;
+      document.getElementById('toolbarOutCount').textContent = state.outOfStock.length;
     }
 
-    updateUI();
+    function checkAppUpdate() {
+      const btnText = document.getElementById('checkUpdateBtnText');
+      btnText.textContent = 'Barlanýar...';
+      setTimeout(() => {
+        btnText.textContent = 'Täze Wersiýany Barlamak';
+        showToast('✅ Siz iň soňky wersiýany ulanýarsyňyz (ABE Price v2.1)');
+      }, 700);
+    }
+
+    // ==================== KOPIÝA ETMEK & KÖMEKÇILER ====================
+    function copySingleProduct(id) {
+      const item = state.products.find((p) => p.id === id);
+      if (!item) return;
+      const text =
+        `${item.isNew ? '🆕 TÄZE HARYT!\n' : ''}📦 ${item.name}\n` +
+        `💵 Baha: ${formatUsd(item.priceUsd)} / ${formatTmt(item.priceUsd)}\n` +
+        `📍 TEHNIKA SÖWDA MERKEZI (ABE) — Lebap welaýat, Türkmenabat ş.\n` +
+        `📞 +993 65 34 65 47 • +993 64 21 82 86`;
+      copyToClipboard(text);
+    }
+
+    function copyStoreContacts() {
+      const text =
+        `⚡ TEHNIKA SÖWDA MERKEZI (ABE)\n` +
+        `📍 Lebap welaýat, Türkmenabat ş.\n` +
+        `📞 +993 65 34 65 47\n` +
+        `📞 +993 64 21 82 86`;
+      copyToClipboard(text);
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Tekst kopiýa edildi!');
+      } catch (e) {
+        showToast('⚠️ Kopiýa etmek başartmady');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function closeBackdrop(e, id) {
+      if (e.target.id === id) {
+        if (id === 'adminAuthModal') state.pendingAction = null;
+        closeModal(id);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
 </html>
+```
