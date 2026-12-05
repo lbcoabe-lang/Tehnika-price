@@ -35,4 +35,839 @@
     .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
     .brand small { font-size: 11px; opacity: 0.85; display: block; }
     .top-actions { display: flex; gap: 6px; }
-    
+    .icon-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .icon-btn.active { background: var(--green); border-color: var(--green); }
+
+    .rate-bar {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .rate-pill {
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .search-input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Tabs / Pages */
+    .page { display: none; padding: 12px; max-width: 760px; margin: 0 auto; }
+    .page.active { display: block; }
+
+    /* Filters */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+    }
+    .chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Product Cards */
+    .stats-strip {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .product-card.is-new { border-left: 4px solid var(--green); }
+    .p-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .p-name { font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .badge-new {
+      display: inline-block;
+      background: var(--green);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .p-prices {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .price-usd { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .price-tmt { font-size: 13px; font-weight: 700; color: #0f766e; background: #ccfbf1; padding: 3px 8px; border-radius: 8px; }
+    .stock-badge {
+      font-size: 12px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+    .p-actions {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm.danger { color: var(--red); border-color: #fecaca; background: #fef2f2; }
+
+    /* Cards in Settings / About */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 { font-size: 16px; margin-bottom: 10px; }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .shield-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 60;
+      padding: 6px 0;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+    }
+    .nav-btn span.ico { font-size: 18px; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      width: 100%;
+      max-width: 420px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal h3 { font-size: 16px; margin-bottom: 10px; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+    }
+
+    /* Print A4 Styles */
+    #printArea { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #fff;
+        color: #000;
+        padding: 10px;
+      }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 2px solid #1e3a8a;
+        padding-bottom: 8px;
+        margin-bottom: 10px;
+      }
+      .print-header h1 { font-size: 18px; color: #1e3a8a; }
+      .print-meta { font-size: 11px; color: #334155; margin-top: 3px; }
+      table.print-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      table.print-table th {
+        background: #1e293b;
+        color: #fff;
+        padding: 6px;
+        text-align: left;
+        border: 1px solid #cbd5e1;
+      }
+      table.print-table td {
+        padding: 5px 6px;
+        border: 1px solid #cbd5e1;
+      }
+      .p-badge-new {
+        background: #16a34a;
+        color: #fff;
+        padding: 1px 4px;
+        border-radius: 3px;
+        font-size: 9px;
+        font-weight: 700;
+        margin-right: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <h1>TEHNIKA SÖWDA MERKEZI</h1>
+        <small>TSM Price v2.1 • Lebap, Türkmenabat</small>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" onclick="openPrintModal()" title="A4 PDF / Çap et">🖨️</button>
+        <button class="icon-btn" id="adminLockBtn" onclick="toggleAdminModal()" title="Admin">🔒</button>
+      </div>
+    </div>
+    <div class="rate-bar">
+      <button class="rate-pill" id="ratePillBtn" onclick="openRateModal()">💱 1$ = 19.50 TMT ✏️</button>
+      <input class="search-input" id="searchInput" type="search" placeholder="Haryt gözle (LG, TV, Kir maşyn)..." oninput="renderProducts()" />
+    </div>
+  </header>
+
+  <!-- PAGE 1: PRODUCTS -->
+  <main id="page-products" class="page active">
+    <div class="filter-row">
+      <button class="chip active" id="filter-all" onclick="setFilter('all')">Ähli harytlar</button>
+      <button class="chip" id="filter-new" onclick="setFilter('new')">🆕 Täze harytlar</button>
+      <button class="chip" id="filter-out" onclick="setFilter('out')" style="display:none;">❌ Gutaranlar</button>
+    </div>
+
+    <div class="stats-strip">
+      <span id="statsCount">Jemi: 0 haryt</span>
+      <span id="statsUpdated">Täzelenen: —</span>
+    </div>
+
+    <div id="productList"></div>
+  </main>
+
+  <!-- PAGE 2: ABOUT -->
+  <main id="page-about" class="page">
+    <div class="card">
+      <h2>🏪 Tehnika Söwda Merkezi</h2>
+      <div class="info-row"><span>📍 Salgymyz:</span><strong>Lebap welaýat, Türkmenabat ş.</strong></div>
+      <div class="info-row"><span>📍 Şahamça:</span><strong>Garabekewül etraby</strong></div>
+      <div class="info-row"><span>📞 Telefon:</span><strong><a href="tel:+99364203911" style="color:var(--primary);text-decoration:none;">+993 64 20 39 11</a></strong></div>
+    </div>
+  </main>
+
+  <!-- PAGE 3: SETTINGS -->
+  <main id="page-settings" class="page">
+    <div class="card">
+      <h2>💱 Walýuta Kursy ($ → TMT)</h2>
+      <div class="info-row"><span>Häzirki kurs:</span><strong id="settingsRateText">1$ = 19.50 TMT</strong></div>
+      <button class="btn btn-primary" onclick="openRateModal()">Kursy üýtget</button>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ Sazlamalar &amp; Maglumat</h2>
+      <div class="info-row"><span>📦 Haryt sany</span><strong id="setTotalCount">0 sany</strong></div>
+      <div class="info-row"><span>🆕 Täze harytlar</span><strong id="setNewCount">0 sany</strong></div>
+      <div class="info-row"><span>📅 Baha senesi</span><strong id="setUpdatedDate">—</strong></div>
+      <div class="info-row"><span>🏷️ Wersiýa</span><strong>TSM Price v2.1</strong></div>
+      <div class="shield-box" id="adminStatusBox">🛡️ Gorag ulgamy işjeň — galdyk sany gizlin</div>
+    </div>
+
+    <div class="card">
+      <h2>☁️ Serwer Excel Bahalary</h2>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">GitHub-daky <b>price.xlsx</b> ýa-da <b>price.csv</b> faýlyndan bahalary göni täzeleýär.</p>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="loadFromServerExcel(true)">🔍 Barla</button>
+        <button class="btn btn-primary" onclick="loadFromServerExcel(false)">⬇️ Täzele</button>
+      </div>
+    </div>
+
+    <div class="card" id="adminToolsCard" style="display:none;">
+      <h2>🛠️ Admin Gurallary (Kod: 0001)</h2>
+      <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(event)" />
+      <button class="btn btn-green" onclick="document.getElementById('excelFileInput').click()">📥 Excel / CSV ýükle</button>
+      <button class="btn btn-primary" onclick="openAddModal()">➕ Täze haryt goş</button>
+      <button class="btn btn-outline" onclick="runDemoExcelUpdate()">⚡ Demo Excel täzeleme barla</button>
+      <button class="btn btn-danger" onclick="logoutAdmin()">🔓 Admin-den çyk</button>
+    </div>
+
+    <div class="card">
+      <h2>📄 Nyrhnama (Praýs List)</h2>
+      <button class="btn btn-outline" onclick="openPrintModal()">🖨️ A4 PDF / Çap etmek</button>
+    </div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-products" onclick="switchPage('products')"><span class="ico">🏷️</span>Harytlar</button>
+    <button class="nav-btn" id="nav-about" onclick="switchPage('about')"><span class="ico">ℹ️</span>Biz barada</button>
+    <button class="nav-btn" id="nav-settings" onclick="switchPage('settings')"><span class="ico">⚙️</span>Sazlamalar</button>
+  </nav>
+
+  <!-- Rate Modal -->
+  <div class="modal-bg" id="rateModal">
+    <div class="modal">
+      <h3>💱 Walýuta kursuny sazla</h3>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-outline" onclick="setQuickRate(19.5)">19.50 TMT</button>
+        <button class="btn btn-outline" onclick="setQuickRate(20.0)">20.00 TMT</button>
+      </div>
+      <div class="field">
+        <label>Başga kurs giriziň (1$ = ? TMT):</label>
+        <input type="number" step="0.01" id="customRateInput" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="closeModal('rateModal')">Ýap</button>
+        <button class="btn btn-primary" onclick="saveCustomRate()">Ýatda sakla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin PIN Modal -->
+  <div class="modal-bg" id="adminModal">
+    <div class="modal">
+      <h3>🔐 Admin girişi</h3>
+      <div class="field">
+        <label>4 sanly PIN-kody giriziň:</label>
+        <input type="password" inputmode="numeric" maxlength="4" id="pinInput" placeholder="••••" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="closeModal('adminModal')">Ýap</button>
+        <button class="btn btn-primary" onclick="verifyAdminPin()">Gir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Product Modal -->
+  <div class="modal-bg" id="editModal">
+    <div class="modal">
+      <h3 id="editModalTitle">➕ Täze haryt goş</h3>
+      <input type="hidden" id="editId" />
+      <div class="field">
+        <label>Harydyň ady:</label>
+        <input type="text" id="editName" placeholder="Mysal: TV LG 55 4K Smart" />
+      </div>
+      <div class="field">
+        <label>Bahasy ($):</label>
+        <input type="number" step="0.01" id="editPrice" placeholder="450" />
+      </div>
+      <div class="field">
+        <label>Sany (galdyk):</label>
+        <input type="number" id="editStock" placeholder="5" />
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="closeModal('editModal')">Ýap</button>
+        <button class="btn btn-green" onclick="saveProduct()">Sakla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Print Options Modal -->
+  <div class="modal-bg" id="printModal">
+    <div class="modal">
+      <h3>🖨️ A4 PDF / Praýs List</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Haýsy görnüşde çap etmek ýa-da PDF saklamak isleýärsiňiz?</p>
+      <button class="btn btn-primary" onclick="executePrint(false)">Diňe $ bahalar bilen</button>
+      <button class="btn btn-green" onclick="executePrint(true)">$ we TMT bahalar bilen</button>
+      <button class="btn btn-outline" onclick="closeModal('printModal')">Ýap</button>
+    </div>
+  </div>
+
+  <!-- Printable Area -->
+  <div id="printArea"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ADMIN_PIN = "0001";
+    const STORAGE_KEY = "tsm_products_v21";
+    const OUT_KEY = "tsm_out_v21";
+    const RATE_KEY = "tsm_rate_v21";
+    const DATE_KEY = "tsm_date_v21";
+
+    const DEFAULT_PRODUCTS = [
+      { id: 1, name: "TV LG 55UQ7500 4K SMART", price: 420, stock: 6, isNew: true },
+      { id: 2, name: "KIR MAŞYN LG F2J3HS0W 7KG DD MOTOR", price: 360, stock: 4, isNew: true },
+      { id: 3, name: "HOLODILNIK BEKO NO FROST 340L", price: 490, stock: 3, isNew: false },
+      { id: 4, name: "MOROZILNIK BEST 200L AK", price: 215, stock: 8, isNew: false },
+      { id: 5, name: "TV SAMSUNG 43 SMART FULL HD", price: 295, stock: 5, isNew: false }
+    ];
+
+    let products = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_PRODUCTS;
+    let outOfStock = JSON.parse(localStorage.getItem(OUT_KEY) || "[]");
+    let rate = parseFloat(localStorage.getItem(RATE_KEY) || "19.5");
+    let updatedDate = localStorage.getItem(DATE_KEY) || formatNow();
+    let isAdmin = false;
+    let currentFilter = "all";
+
+    function formatNow() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 2600);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      localStorage.setItem(OUT_KEY, JSON.stringify(outOfStock));
+      localStorage.setItem(RATE_KEY, String(rate));
+      localStorage.setItem(DATE_KEY, updatedDate);
+      updateUI();
+    }
+
+    function updateUI() {
+      document.getElementById("ratePillBtn").textContent = `💱 1$ = ${rate.toFixed(2)} TMT ✏️`;
+      document.getElementById("settingsRateText").textContent = `1$ = ${rate.toFixed(2)} TMT`;
+      document.getElementById("setTotalCount").textContent = `${products.length} sany`;
+      document.getElementById("setNewCount").textContent = `${products.filter(p => p.isNew).length} sany`;
+      document.getElementById("setUpdatedDate").textContent = updatedDate;
+      document.getElementById("statsUpdated").textContent = `Täzelenen: ${updatedDate}`;
+
+      document.getElementById("adminToolsCard").style.display = isAdmin ? "block" : "none";
+      document.getElementById("filter-out").style.display = isAdmin ? "inline-block" : "none";
+      const lockBtn = document.getElementById("adminLockBtn");
+      lockBtn.textContent = isAdmin ? "🔓" : "🔒";
+      lockBtn.classList.toggle("active", isAdmin);
+      document.getElementById("adminStatusBox").textContent = isAdmin
+        ? "🔓 Admin rejimi açyk — galdyk sany we gurallar elýeterli"
+        : "🛡️ Gorag ulgamy işjeň — galdyk sany gizlin";
+
+      renderProducts();
+    }
+
+    function switchPage(name) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(`page-${name}`).classList.add("active");
+      document.getElementById(`nav-${name}`).classList.add("active");
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      document.getElementById(`filter-${f}`).classList.add("active");
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      let list = currentFilter === "out" ? [...outOfStock] : [...products];
+      if (currentFilter === "new") list = list.filter(p => p.isNew);
+      if (q) list = list.filter(p => p.name.toLowerCase().includes(q));
+
+      // Täze harytlar 1-nji hatarlarda
+      list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+
+      document.getElementById("statsCount").textContent = `Görkezilýär: ${list.length} haryt`;
+      const container = document.getElementById("productList");
+      if (!list.length) {
+        container.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">Haryt tapylmady</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(p => {
+        const tmt = (p.price * rate).toFixed(0);
+        return `
+          <div class="product-card ${p.isNew ? "is-new" : ""}">
+            <div class="p-head">
+              <div class="p-name">${p.isNew ? '<span class="badge-new">TÄZE</span>' : ""}${escapeHtml(p.name)}</div>
+            </div>
+            <div class="p-prices">
+              <div>
+                <span class="price-usd">$${Number(p.price).toFixed(2)}</span>
+                <span class="price-tmt">${tmt} TMT</span>
+              </div>
+              ${isAdmin ? `<span class="stock-badge">Sany: ${p.stock} sany</span>` : ""}
+            </div>
+            <div class="p-actions">
+              <button class="btn-sm" onclick="copyProduct(${p.id})">📋 Kopiýa et</button>
+              ${isAdmin && currentFilter !== "out" ? `
+                <button class="btn-sm" onclick="openEditModal(${p.id})">✏️ Üýtget</button>
+                <button class="btn-sm danger" onclick="deleteProduct(${p.id})">🗑️ Poz</button>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function copyProduct(id) {
+      const p = products.find(x => x.id === id) || outOfStock.find(x => x.id === id);
+      if (!p) return;
+      const text = `📦 ${p.name}\n💵 Bahasy: $${Number(p.price).toFixed(2)} (${(p.price * rate).toFixed(0)} TMT)\n📍 Tehnika Söwda Merkezi\n📞 +993 64 20 39 11`;
+      navigator.clipboard.writeText(text).then(() => showToast("Kopiýa edildi!"));
+    }
+
+    // Rate Modal
+    function openRateModal() {
+      document.getElementById("customRateInput").value = rate;
+      document.getElementById("rateModal").classList.add("open");
+    }
+    function setQuickRate(val) {
+      rate = val;
+      closeModal("rateModal");
+      saveState();
+      showToast(`Kurs täzelendi: 1$ = ${rate.toFixed(2)} TMT`);
+    }
+    function saveCustomRate() {
+      const v = parseFloat(document.getElementById("customRateInput").value);
+      if (!v || v <= 0) return showToast("Dogry kurs giriziň!");
+      rate = v;
+      closeModal("rateModal");
+      saveState();
+      showToast(`Kurs täzelendi: 1$ = ${rate.toFixed(2)} TMT`);
+    }
+
+    // Admin
+    function toggleAdminModal() {
+      if (isAdmin) {
+        switchPage("settings");
+        return;
+      }
+      document.getElementById("pinInput").value = "";
+      document.getElementById("adminModal").classList.add("open");
+      setTimeout(() => document.getElementById("pinInput").focus(), 100);
+    }
+    function verifyAdminPin() {
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin === ADMIN_PIN) {
+        isAdmin = true;
+        closeModal("adminModal");
+        updateUI();
+        showToast("Admin rejimi açyldy!");
+      } else {
+        showToast("Kod nädogry!");
+      }
+    }
+    function logoutAdmin() {
+      isAdmin = false;
+      if (currentFilter === "out") currentFilter = "all";
+      updateUI();
+      showToast("Admin-den çykyldy");
+    }
+
+    // Add / Edit / Delete
+    function openAddModal() {
+      document.getElementById("editModalTitle").textContent = "➕ Täze haryt goş";
+      document.getElementById("editId").value = "";
+      document.getElementById("editName").value = "";
+      document.getElementById("editPrice").value = "";
+      document.getElementById("editStock").value = "1";
+      document.getElementById("editModal").classList.add("open");
+    }
+    function openEditModal(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("editModalTitle").textContent = "✏️ Harydy üýtget";
+      document.getElementById("editId").value = p.id;
+      document.getElementById("editName").value = p.name;
+      document.getElementById("editPrice").value = p.price;
+      document.getElementById("editStock").value = p.stock;
+      document.getElementById("editModal").classList.add("open");
+    }
+    function saveProduct() {
+      const idVal = document.getElementById("editId").value;
+      const name = document.getElementById("editName").value.trim();
+      const price = parseFloat(document.getElementById("editPrice").value) || 0;
+      const stock = parseInt(document.getElementById("editStock").value, 10) || 0;
+      if (!name) return showToast("Harydyň adyny ýazyň!");
+
+      if (idVal) {
+        const idx = products.findIndex(x => x.id === Number(idVal));
+        if (idx !== -1) {
+          if (stock <= 0) {
+            outOfStock.unshift({ ...products[idx], stock: 0, isNew: false });
+            products.splice(idx, 1);
+          } else {
+            products[idx] = { ...products[idx], name, price, stock };
+          }
+        }
+      } else {
+        products.unshift({ id: Date.now(), name, price, stock, isNew: true });
+      }
+      updatedDate = formatNow();
+      closeModal("editModal");
+      saveState();
+      showToast("Ýatda saklandy!");
+    }
+    function deleteProduct(id) {
+      if (!confirm("Bu harydy pozmalymy?")) return;
+      products = products.filter(x => x.id !== id);
+      updatedDate = formatNow();
+      saveState();
+      showToast("Haryt pozuldy");
+    }
+
+    // Excel Import & Auto-Compare
+    function processImportedRows(rows) {
+      const oldMap = new Map(products.map(p => [p.name.toLowerCase().trim(), p]));
+      const nextProducts = [];
+      const seenNames = new Set();
+
+      rows.forEach((r, idx) => {
+        const keys = Object.keys(r);
+        const nameKey = keys.find(k => /ad|name|наимен|товар|haryt/i.test(k)) || keys[0];
+        const priceKey = keys.find(k => /baha|price|цена|\$/i.test(k)) || keys[1];
+        const stockKey = keys.find(k => /san|stock|остат|кол|mukdar/i.test(k)) || keys[2];
+
+        const name = String(r[nameKey] || "").trim();
+        if (!name) return;
+        const price = parseFloat(String(r[priceKey] || "0").replace(/[^0-9.]/g, "")) || 0;
+        const stock = stockKey !== undefined ? (parseInt(String(r[stockKey] || "1").replace(/[^0-9-]/g, ""), 10) || 0) : 1;
+
+        const norm = name.toLowerCase();
+        seenNames.add(norm);
+        if (stock <= 0) {
+          outOfStock.unshift({ id: Date.now() + idx, name, price, stock: 0, isNew: false });
+          return;
+        }
+        const isNew = !oldMap.has(norm);
+        nextProducts.push({ id: Date.now() + idx, name, price, stock, isNew });
+      });
+
+      // Öň bolup, täze Excel-de ýok bolanlar -> Gutaranlar
+      products.forEach(oldP => {
+        if (!seenNames.has(oldP.name.toLowerCase().trim())) {
+          outOfStock.unshift({ ...oldP, stock: 0, isNew: false });
+        }
+      });
+
+      products = nextProducts;
+      updatedDate = formatNow();
+      saveState();
+      showToast(`Täzelendi! Jemi: ${products.length} haryt`);
+    }
+
+    function handleExcelUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
+        processImportedRows(rows);
+      };
+      reader.readAsArrayBuffer(file);
+      e.target.value = "";
+    }
+
+    async function loadFromServerExcel(checkOnly) {
+      const urls = ["./price.xlsx", "./price.csv"];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url + "?t=" + Date.now());
+          if (!res.ok) continue;
+          if (checkOnly) {
+            showToast(`Serwer faýly tapyldy (${url})`);
+            return;
+          }
+          const buf = await res.arrayBuffer();
+          const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+          processImportedRows(rows);
+          return;
+        } catch (err) {}
+      }
+      showToast("GitHub-da price.xlsx ýa-da price.csv tapylmady");
+    }
+
+    function runDemoExcelUpdate() {
+      const demo = [
+        { Ady: "TV SKYWORTH 65 QLED 4K GOOGLE TV", Baha: 540, Sany: 4 },
+        { Ady: "TV LG 55UQ7500 4K SMART", Baha: 415, Sany: 5 },
+        { Ady: "KIR MAŞYN LG F2J3HS0W 7KG DD MOTOR", Baha: 360, Sany: 0 },
+        { Ady: "HOLODILNIK BEKO NO FROST 340L", Baha: 490, Sany: 2 }
+      ];
+      processImportedRows(demo);
+    }
+
+    // Print A4 PDF
+    function openPrintModal() {
+      document.getElementById("printModal").classList.add("open");
+    }
+    function executePrint(includeTmt) {
+      closeModal("printModal");
+      const sorted = [...products].sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+      const newCount = sorted.filter(p => p.isNew).length;
+
+      document.getElementById("printArea").innerHTML = `
+        <div class="print-header">
+          <div>
+            <h1>TEHNIKA SÖWDA MERKEZI</h1>
+            <div class="print-meta">LOMAÝ WE BÖLEK NYRHNAMA (PRAÝS LIST)</div>
+            <div class="print-meta">Täzelenen senesi: ${updatedDate} | Jemi: ${sorted.length} | Täze: ${newCount}</div>
+          </div>
+          <div style="text-align:right;font-size:11px;">
+            <strong>TSM Price v2.1</strong><br/>
+            Lebap welaýat, Türkmenabat ş.<br/>
+            Tel: +993 64 20 39 11
+          </div>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th style="width:32px;">№</th>
+              <th>HARYDYŇ ADY</th>
+              <th style="width:85px;text-align:right;">BAHA ($)</th>
+              ${includeTmt ? `<th style="width:95px;text-align:right;">BAHA (TMT)</th>` : ""}
+            </tr>
+          </thead>
+          <tbody>
+            ${sorted.map((p, i) => `
+              <tr>
+                <td>${i + 1}</td>
+                <td>${p.isNew ? '<span class="p-badge-new">TÄZE</span>' : ""}${escapeHtml(p.name)}</td>
+                <td style="text-align:right;font-weight:700;">$${Number(p.price).toFixed(2)}</td>
+                ${includeTmt ? `<td style="text-align:right;">${(p.price * rate).toFixed(0)} TMT</td>` : ""}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      setTimeout(() => window.print(), 150);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
