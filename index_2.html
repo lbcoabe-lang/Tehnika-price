@@ -1208,9 +1208,20 @@
 
     function parseTableRows(rows) {
       if (!rows || rows.length < 2) return [];
-      let headerIdx = 0;
-      for (let i = 0; i < Math.min(5, rows.length); i++) {
-        if (rows[i].some((c) => String(c).trim() !== '')) { headerIdx = i; break; }
+      let headerIdx = -1;
+      const headerHints = ['haryt', 'ady', 'baha', 'satyş', 'satys', 'sanda', 'hemmesi', 'sany', 'наименование', 'цена', 'остаток', 'name', 'price'];
+      for (let i = 0; i < Math.min(10, rows.length); i++) {
+        const rowText = (rows[i] || []).map((c) => String(c || '').trim().toLowerCase());
+        if (rowText.some((c) => headerHints.some((h) => c.includes(h)))) {
+          headerIdx = i;
+          break;
+        }
+      }
+      if (headerIdx === -1) {
+        headerIdx = 0;
+        for (let i = 0; i < Math.min(5, rows.length); i++) {
+          if (rows[i].some((c) => String(c).trim() !== '')) { headerIdx = i; break; }
+        }
       }
 
       const headers = rows[headerIdx].map((h) => String(h || '').trim().toLowerCase());
@@ -1219,11 +1230,11 @@
         return idx !== -1 ? idx : fb;
       };
 
-      const nameCol = findCol(['ady', 'name', 'наименование', 'товар', 'haryt', 'model'], 0);
+      const nameCol = findCol(['haryt', 'ady', 'name', 'наименование', 'товар', 'model'], 0);
       const catCol = findCol(['klasy', 'kategori', 'категория', 'category', 'группа'], -1);
       const brandCol = findCol(['marka', 'brend', 'бренд', 'brand'], -1);
-      const usdCol = findCol(['usd', '$', 'baha', 'price', 'цена'], -1);
-      const stockCol = findCol(['sany', 'stock', 'остаток', 'qty', 'кол-во', 'mukdar'], -1);
+      const usdCol = findCol(['satyş', 'satys', 'baha', 'usd', '$', 'price', 'цена'], -1);
+      const stockCol = findCol(['hemmesi sanda', 'sanda', 'hemmesi', 'sany', 'galyndy', 'stock', 'остаток', 'количество', 'кол-во', 'наличие', 'qty', 'mukdar'], -1);
 
       const result = [];
       for (let i = headerIdx + 1; i < rows.length; i++) {
